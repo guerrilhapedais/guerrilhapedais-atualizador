@@ -1,0 +1,116 @@
+/* =====================================================================
+ * pedaleira.css — visual "pedaleira" dos atualizadores (26/11/2026).
+ * Só aparência: carrega DEPOIS do style.css e não muda HTML nem JS.
+ * Para voltar ao visual antigo basta tirar o <link> desta folha.
+ * ===================================================================== */
+@font-face { font-family: "BankGothic GP"; src: url("../assets/bankgothic-md-bt.ttf") format("truetype"); font-display: swap; }
+
+.updater-page {
+  --accent: #ff3b30; --accent-hover: #ff6a5f; --accent-soft: rgba(255, 59, 48, 0.14);
+  --font-display: "BankGothic GP", "Bank Gothic", "Arial Black", sans-serif;
+  --metal-1: #2a2b30; --metal-2: #141518; --metal-3: #0b0c0e;
+  --led-ok: #34d058;
+}
+html body.updater-page {
+  background-color: #050506;
+  background-image:
+    radial-gradient(900px 480px at 50% -80px, rgba(255, 59, 48, 0.16), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #0b0c0f, #050506 60%);
+}
+
+/* placas de metal com parafusos (topo, passos e paineis) */
+.updater-page .updater-top,
+.updater-page .procedure,
+.updater-page .panel {
+  background: linear-gradient(180deg, var(--metal-1), var(--metal-2) 55%, var(--metal-3));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 26px 60px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+}
+.updater-page .updater-top { position: relative; padding: 0.9rem 1.4rem; }
+.updater-page .updater-top::before,
+.updater-page .updater-top::after,
+.updater-page .panel::before,
+.updater-page .panel::after {
+  content: ""; position: absolute; top: 9px; width: 9px; height: 9px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 35% 35%, #8a8a90, #2a2a2e 70%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.updater-page .updater-top::before, .updater-page .panel::before { left: 9px; }
+.updater-page .updater-top::after, .updater-page .panel::after { right: 9px; }
+.updater-page .updater-top h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.1em; font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.updater-page .updater-top__eyebrow { color: var(--accent); }
+.updater-page .line-nav__back { color: #cfcac1; }
+
+/* passos como chaves com anel de LED */
+.updater-page .procedure { padding: 1.1rem 1rem 1.15rem; }
+.updater-page .procedure__title,
+.updater-page .panel__chrome h2 { font-family: var(--font-display); font-weight: 400; color: #e6e1d7; letter-spacing: 0.18em; }
+.updater-page .procedure .num {
+  width: 2.3rem; height: 2.3rem; clip-path: none; border-radius: 50%;
+  color: #fff; font-family: var(--font-display); font-weight: 400; font-size: 0.8rem;
+  background: radial-gradient(circle, #1a1b1f 0 52%, transparent 54%),
+              conic-gradient(var(--accent), #5a1510, var(--accent), #5a1510, var(--accent));
+  box-shadow: 0 0 14px -3px var(--accent), 0 0 0 3px #0c0d10;
+}
+.updater-page .procedure__step:not(:last-child)::after { top: 1.15rem; left: calc(50% + 1.4rem); width: calc(100% - 2.8rem); border-top: 2px dotted rgba(255, 59, 48, 0.35); }
+.updater-page .procedure__text { color: #bdb8af; }
+
+/* cabecalho dos paineis */
+.updater-page .panel__chrome { background: rgba(0, 0, 0, 0.28); border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-left: 1.6rem; }
+.updater-page .panel__index {
+  font-family: var(--font-display); font-weight: 400; color: #fff; font-size: 0.7rem;
+  min-width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, #1a1b1f 0 55%, var(--accent) 57%); box-shadow: 0 0 10px -2px var(--accent);
+}
+
+/* conexao: LED de status como luz do aparelho */
+.updater-page .status-pill { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.12em; background: #020203; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9); }
+.updater-page .status-pill::before { background: #5a1510; box-shadow: none; }
+.updater-page .status-pill--on { color: var(--led-ok); }
+.updater-page .status-pill--on::before { background: var(--led-ok); box-shadow: 0 0 10px var(--led-ok); animation: gp-blink 2.4s infinite; }
+
+/* origem do firmware como chaves seletoras */
+.updater-page .firmware-source__box { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; }
+.updater-page .firmware-source__opt input:checked + .firmware-source__box { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, rgba(0, 0, 0, 0.35)); box-shadow: 0 0 0 1px var(--accent), 0 0 20px -8px var(--accent); }
+.updater-page .firmware-source__title { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.06em; }
+
+/* botoes */
+.updater-page .btn { border-radius: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.updater-page .btn-primary { background: linear-gradient(180deg, #ff5a50, #d4241c); color: #fff; border: 1px solid #ff6a60; box-shadow: 0 8px 20px -8px rgba(255, 59, 48, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.updater-page .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.updater-page .btn-success.btn-flash {
+  font-family: var(--font-display); font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ff5a50, #c81f18); color: #fff; border: 1px solid #ff7a70;
+  box-shadow: 0 10px 26px -8px rgba(255, 59, 48, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.updater-page .btn-success.btn-flash:not(:disabled) { animation: gp-pulse 2.4s ease-in-out infinite; }
+.updater-page .btn:disabled { filter: grayscale(0.7) brightness(0.7); animation: none; }
+
+/* progresso como medidor de LEDs */
+.updater-page progress { height: 14px; border-radius: 4px; background: #020203; border: 1px solid rgba(255, 255, 255, 0.08); }
+.updater-page progress::-webkit-progress-bar { background: #020203; border-radius: 4px; }
+.updater-page progress::-webkit-progress-value {
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #ff3b30 0 10px, transparent 10px 13px), linear-gradient(90deg, #34d058, #ffb02e 60%, #ff3b30);
+  background-blend-mode: multiply;
+  box-shadow: 0 0 12px rgba(255, 59, 48, 0.6);
+}
+.updater-page progress::-moz-progress-bar { background: repeating-linear-gradient(90deg, #ff3b30 0 10px, transparent 10px 13px); }
+.updater-page .progress-label { font-family: var(--font-display); letter-spacing: 0.1em; color: #e6e1d7; }
+
+/* console como tela LCD */
+.updater-page .panel--console .log {
+  background: radial-gradient(120% 140% at 50% 0%, #0c0f17, #020203);
+  color: #8fd3ff; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  border-radius: 8px; margin: 0.6rem; border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.95);
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px), radial-gradient(120% 140% at 50% 0%, #0c0f17, #020203);
+}
+.updater-page .console-tag { color: var(--accent); }
+
+@keyframes gp-blink { 50% { opacity: 0.35; } }
+@keyframes gp-pulse { 0%, 100% { box-shadow: 0 10px 26px -8px rgba(255, 59, 48, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25); } 50% { box-shadow: 0 10px 34px -4px rgba(255, 59, 48, 1), inset 0 1px 0 rgba(255, 255, 255, 0.25); } }
+@media (prefers-reduced-motion: reduce) { .updater-page * { animation: none !important; } }

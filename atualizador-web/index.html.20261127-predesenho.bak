@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050506" />
+  <meta name="description" content="Atualizadores de firmware, editores e manuais dos controladores Guerrilha Pedais (linhas MX, MT e MT-S)." />
+  <title>Guerrilha Pedais — Atualizar, configurar e aprender</title>
+  <link rel="icon" href="assets/guerrilha-app-icone-180.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/guerrilha-app-icone-180.png" />
+  <style>
+    @font-face { font-family: "BankGothic GP"; src: url("assets/bankgothic-md-bt.ttf") format("truetype"); font-display: swap; }
+    :root {
+      --bg: #050506; --metal-1: #2a2b30; --metal-2: #141518; --metal-3: #0b0c0e;
+      --text: #f2efe8; --muted: #8f8a82; --line: rgba(255,255,255,.08);
+      --red: #ff3b30; --blue: #2f8bff; --amber: #ffb02e;
+      --display: "BankGothic GP", "Bank Gothic", "Arial Black", sans-serif;
+      --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--ui); color: var(--text); background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+    a { color: inherit; }
+    .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; background: #fff; color: #000; padding: 8px 12px; border-radius: 8px; z-index: 9; }
+
+    /* fundo: chapa de metal escovado + brilho */
+    .bg { position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(900px 520px at 50% 18%, rgba(255,59,48,.16), transparent 70%),
+        radial-gradient(700px 420px at 12% 90%, rgba(47,139,255,.10), transparent 70%),
+        radial-gradient(700px 420px at 88% 90%, rgba(255,176,46,.08), transparent 70%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #0b0c0f, #050506 60%); }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; }
+
+    /* ===== HERO: o "controlador" ===== */
+    .unit { position: relative; margin: 8px auto 34px; max-width: 760px; padding: 18px 18px 22px; border-radius: 26px;
+      background: linear-gradient(180deg, var(--metal-1), var(--metal-2) 55%, var(--metal-3));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 80px -30px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.6); }
+    .screw { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8a8a90, #2a2a2e 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5); }
+    .screw::after { content: ""; position: absolute; left: 2px; right: 2px; top: 5px; height: 2px; background: rgba(0,0,0,.6); transform: rotate(35deg); }
+    .s1 { left: 12px; top: 12px; } .s2 { right: 12px; top: 12px; } .s3 { left: 12px; bottom: 12px; } .s4 { right: 12px; bottom: 12px; }
+    .unit__top { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); letter-spacing: .14em; font-size: 14px; color: #d9d4ca; }
+    .brand img { width: 28px; height: 28px; object-fit: contain; }
+    .usb { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .usb i { width: 8px; height: 8px; border-radius: 50%; background: #34d058; box-shadow: 0 0 10px #34d058; animation: blink 2.4s infinite; }
+    .lcd { position: relative; margin: 0 16px; border-radius: 10px; padding: 8px; background: #020203; box-shadow: inset 0 3px 10px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.06); }
+    .lcd__glass { position: relative; aspect-ratio: 3 / 1; border-radius: 4px; overflow: hidden; display: grid; place-items: center;
+      background: radial-gradient(120% 140% at 50% 0%, #10131c, #030305); }
+    .lcd__glass::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+    .lcd__code { font-family: var(--display); font-size: clamp(40px, 9vw, 86px); line-height: 1; letter-spacing: .02em; }
+    .lcd__code b { font-weight: 400; color: #fff; } .lcd__code span { color: #38bdf8; text-shadow: 0 0 18px rgba(56,189,248,.45); }
+    .lcd__msg { font-family: var(--display); font-size: clamp(13px, 2.4vw, 20px); letter-spacing: .18em; color: var(--red); min-height: 1.3em; margin-top: 6px; text-align: center; text-shadow: 0 0 14px rgba(255,59,48,.5); }
+    .lcd__msg::after { content: "▌"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+    .lcd__inner { display: flex; flex-direction: column; align-items: center; }
+    /* foto real do MX-8: a tela e as chaves 1-2-3 acompanham os cartões */
+    .foto { position: relative; margin: 0 16px; border-radius: 12px; overflow: hidden; aspect-ratio: 1000 / 491; box-shadow: 0 18px 40px -18px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.06); }
+    .foto img { display: block; width: 100%; height: 100%; }
+    .foto .tela { position: absolute; left: 34.5%; top: 28.72%; width: 31.3%; height: 42.57%; container-type: size; background: #000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .foto .tela::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+    .foto .lcd__code { font-size: 48cqh; }
+    .foto .lcd__msg { font-size: 11cqh; margin-top: 4cqh; }
+    .anel { position: absolute; width: 8.8%; height: 17.92%; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid transparent; transition: border-color .12s, box-shadow .12s; }
+    .anel.on { border-color: var(--k); box-shadow: 0 0 18px 5px var(--k), inset 0 0 10px var(--k); animation: anelpulso 1.6s ease-in-out infinite; }
+    @keyframes anelpulso { 50% { filter: brightness(1.5); } }
+    .unit h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .lead { text-align: center; color: #cfcac1; margin: 16px 16px 0; font-size: 15px; }
+
+    /* ===== AS TRES "CHAVES" ===== */
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .fs { --c: var(--red); position: relative; border-radius: 22px; padding: 22px 20px 20px; text-align: center;
+      background: linear-gradient(180deg, var(--metal-1), var(--metal-2) 60%, var(--metal-3));
+      border: 1px solid rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 50px -28px rgba(0,0,0,.95);
+      transition: transform .2s ease, box-shadow .2s ease; }
+    .fs--ed { --c: var(--blue); } .fs--man { --c: var(--amber); }
+    .fs:hover, .fs:focus-within { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 60px -26px color-mix(in oklab, var(--c) 45%, #000); }
+
+    /* footswitch com anel de LED */
+    .knob { position: relative; width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 50%, #0a0a0c 0 54%, transparent 55%), conic-gradient(from 0deg, var(--c), color-mix(in oklab, var(--c) 40%, #000), var(--c), color-mix(in oklab, var(--c) 40%, #000), var(--c));
+      box-shadow: 0 0 26px -4px var(--c), 0 0 0 6px #0c0d10, 0 0 0 7px rgba(255,255,255,.06); animation: breathe 3.2s ease-in-out infinite; }
+    .fs--ed .knob { animation-delay: .6s; } .fs--man .knob { animation-delay: 1.2s; }
+    .knob__cap { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; color: var(--c);
+      background: radial-gradient(circle at 35% 30%, #5a5b62, #1a1b1f 70%); box-shadow: inset 0 2px 3px rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.7), 0 4px 10px rgba(0,0,0,.7); }
+    .knob__cap svg { width: 26px; height: 26px; filter: drop-shadow(0 0 6px var(--c)); }
+    .fs:hover .knob { animation-duration: 1.1s; }
+
+    .fs__n { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--c); }
+    .fs__t { font-family: var(--display); font-weight: 400; font-size: 24px; letter-spacing: .08em; margin: 4px 0 6px; text-transform: uppercase; }
+    .fs__d { color: #bdb8af; font-size: 14px; line-height: 1.45; margin: 0 auto 16px; max-width: 30ch; min-height: 3em; }
+    .models { display: grid; gap: 8px; }
+    .m { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; padding: 11px 14px; border-radius: 12px;
+      background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); transition: border-color .15s, background .15s; }
+    .m:hover, .m:focus-visible { border-color: var(--c); background: color-mix(in oklab, var(--c) 14%, rgba(0,0,0,.35)); outline: none; }
+    .m__name { font-family: var(--display); font-size: 17px; letter-spacing: .06em; }
+    .m__info { font-size: 12px; color: var(--muted); text-align: right; }
+    .m__go { color: var(--c); font-weight: 800; margin-left: 4px; }
+    .m--soon { opacity: .4; pointer-events: none; border-style: dashed; }
+    .tag { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); margin-left: 6px; vertical-align: 2px; font-family: var(--ui); }
+
+    .note { margin: 28px auto 0; max-width: 760px; text-align: center; color: #bdb8af; font-size: 14px; }
+    .note strong { color: var(--text); }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--muted); }
+
+    @keyframes breathe { 0%, 100% { box-shadow: 0 0 16px -6px var(--c), 0 0 0 6px #0c0d10, 0 0 0 7px rgba(255,255,255,.06); filter: brightness(.85); }
+                         50% { box-shadow: 0 0 34px 0 var(--c), 0 0 0 6px #0c0d10, 0 0 0 7px rgba(255,255,255,.06); filter: brightness(1.1); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .anel.on, .knob, .usb i, .lcd__msg::after { animation: none !important; } .fs { transition: none; } }
+    @media (max-width: 860px) { .board { grid-template-columns: 1fr; } .unit { border-radius: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <div class="wrap">
+    <header class="unit">
+      <span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span>
+      <div class="unit__top">
+        <span class="brand"><img src="assets/guerrilha-app-emblema.png" alt="" onerror="this.style.display='none'" />GUERRILHA PEDAIS</span>
+        <span class="usb"><i></i>Direto pelo cabo USB</span>
+      </div>
+      <div class="foto" aria-hidden="true">
+        <img src="assets/guia/mx8-topo.jpg" alt="" width="1000" height="491" decoding="async" />
+        <span class="anel" style="left:7.85%;top:85.85%"></span>
+        <span class="anel" style="left:36%;top:85.74%"></span>
+        <span class="anel" style="left:64.15%;top:85.74%"></span>
+        <div class="tela">
+          <div class="lcd__code"><b>A</b><span id="lcdNum">1</span></div>
+          <div class="lcd__msg" id="lcdMsg">ATUALIZAR</div>
+        </div>
+      </div>
+      <h1>Guerrilha Pedais — atualizadores, editores e manuais</h1>
+      <p class="lead">Pise na chave certa: atualize, configure ou aprenda a usar o seu controlador.</p>
+    </header>
+
+    <main id="main" class="board" tabindex="-1">
+      <section class="fs fs--fw" aria-labelledby="t-fw">
+        <div class="knob" aria-hidden="true"><span class="knob__cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></div>
+        <div class="fs__n">Chave 1</div>
+        <h2 class="fs__t" id="t-fw">Atualizar</h2>
+        <p class="fs__d">Grava o firmware mais novo no controlador pelo cabo USB.</p>
+        <div class="models">
+          <a class="m" href="mx.html"><span class="m__name">MX<span class="tag">Atual</span></span><span class="m__info"><span data-manifest="firmware/latest-mx/manifest.json">MX-4 · MX-6 · MX-8</span><span class="m__go"> →</span></span></a>
+          <a class="m" href="mt.html"><span class="m__name">MT</span><span class="m__info"><span data-manifest="firmware/latest/manifest.json">Série MT</span><span class="m__go"> →</span></span></a>
+          <a class="m" href="mt-s.html"><span class="m__name">MT-S</span><span class="m__info"><span data-manifest="firmware/latest-s/manifest.json">Série MT-S</span><span class="m__go"> →</span></span></a>
+        </div>
+      </section>
+
+      <section class="fs fs--ed" aria-labelledby="t-ed">
+        <div class="knob" aria-hidden="true"><span class="knob__cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span></div>
+        <div class="fs__n">Chave 2</div>
+        <h2 class="fs__t" id="t-ed">Configurar</h2>
+        <p class="fs__d">Editores no navegador: bancos, chaves, LEDs, tela e conexões.</p>
+        <div class="models">
+          <a class="m" href="editor-mx/controlador-midi.html"><span class="m__name">MX<span class="tag">Beta</span></span><span class="m__info">Editor MX<span class="m__go"> →</span></span></a>
+          <a class="m" href="editor-mt/controlador-midi.html"><span class="m__name">MT<span class="tag">Beta</span></span><span class="m__info">Editor MT<span class="m__go"> →</span></span></a>
+          <a class="m" href="editorpro/controlador-midi.html"><span class="m__name">MT-S</span><span class="m__info">Editor MT-S<span class="m__go"> →</span></span></a>
+        </div>
+      </section>
+
+      <section class="fs fs--man" aria-labelledby="t-man">
+        <div class="knob" aria-hidden="true"><span class="knob__cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h8"/><path d="M8 11h6"/></svg></span></div>
+        <div class="fs__n">Chave 3</div>
+        <h2 class="fs__t" id="t-man">Aprender</h2>
+        <p class="fs__d">Manuais com imagens: ligações, modos das chaves, telas e conexões.</p>
+        <div class="models">
+          <a class="m" href="manual.html"><span class="m__name">MX</span><span class="m__info">Manual do usuário<span class="m__go"> →</span></span></a>
+          <div class="m m--soon" aria-disabled="true"><span class="m__name">MT</span><span class="m__info">Em breve</span></div>
+          <div class="m m--soon" aria-disabled="true"><span class="m__name">MT-S</span><span class="m__info">Em breve</span></div>
+        </div>
+      </section>
+    </main>
+
+    <p class="note">Use <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> no computador. Nada é enviado para a internet: tudo acontece direto pelo cabo USB.</p>
+    <footer>Guerrilha Pedais · <a href="privacidade.html">Privacidade</a> · <a href="mailto:dev@guerrilhapedais.com.br">dev@guerrilhapedais.com.br</a></footer>
+  </div>
+  <script>
+    /* Versao de cada linha (manifest.json publicado). */
+    document.querySelectorAll("[data-manifest]").forEach(function (el) {
+      var base = el.textContent;
+      fetch(el.getAttribute("data-manifest"), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (m) { if (m && m.version) el.textContent = "Versão " + m.version; })
+        .catch(function () { el.textContent = base; });
+    });
+    /* "Tela" do controlador: troca A1/A2/A3 conforme a chave em foco + mensagem. */
+    (function () {
+      var num = document.getElementById("lcdNum"), msg = document.getElementById("lcdMsg");
+      var items = [["1", "ATUALIZAR", "#ff3b30"], ["2", "CONFIGURAR", "#2f8bff"], ["3", "APRENDER", "#ffb02e"]];
+      var cards = document.querySelectorAll(".fs"), i = 0, hold = false;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var aneis = document.querySelectorAll(".anel");
+      function show(k) { aneis.forEach(function (r, q) { r.classList.toggle("on", q === k); r.style.setProperty("--k", items[k][2]); }); num.textContent = items[k][0]; msg.textContent = items[k][1]; msg.style.color = items[k][2]; msg.style.textShadow = "0 0 14px " + items[k][2]; }
+      show(0);
+      cards.forEach(function (c, k) {
+        c.addEventListener("mouseenter", function () { hold = true; show(k); });
+        c.addEventListener("focusin", function () { hold = true; show(k); });
+        c.addEventListener("mouseleave", function () { hold = false; });
+      });
+      if (!reduce) setInterval(function () { if (!hold) { i = (i + 1) % 3; show(i); } }, 2200);
+    })();
+  </script>
+</body>
+</html>

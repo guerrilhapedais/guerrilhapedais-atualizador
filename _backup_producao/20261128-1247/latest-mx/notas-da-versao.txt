@@ -1,0 +1,30 @@
+Notas da Versão — Guerrilha MX 1.0.4.0
+
+IMPORTANTE ANTES DE ATUALIZAR
+- Faça um backup em Sistema › Utilitário › Backup.
+- Depois de atualizar, abra o app web e limpe o cache do navegador (CTRL + F5).
+
+MIDI E USB
+- MIDI IN do USB (PC): o MIDI que o computador envia para o controlador agora
+  chega e é repassado para a saída MIDI DIN. O envio pelo Bome e por outros
+  programas não trava mais.
+- Repasse do MIDI do Bluetooth: nova opção "MIDI do Bluetooth → saída" no card
+  Bluetooth (Desligado / MIDI DIN / USB / DIN + USB). No USB, o repasse vale para
+  todos os modos (ToneX/Host, Hub e Device). O que já funciona pelo Bluetooth
+  continua igual.
+- Kemper (USB Device): a comunicação com o Kemper só fica ativa no preset Kemper.
+  No modo genérico o controlador não envia mais mensagens para o Kemper.
+- Log de comandos: o MIDI que chega do PC (USB) e do Bluetooth aparece no log,
+  para conferir se está chegando.
+- Boss GX-1: suporte ao modo VENDOR da pedaleira (MIDI pelo USB).
+
+VALETON GP-5
+- Comunicação nos dois sentidos: as chaves ligadas aos efeitos (CC 0 a 9) mostram
+  se o efeito está ligado ou desligado na pedaleira, com o nome do efeito.
+- Cores dos LEDs e da tela no padrão da GP-5 para cada bloco (NR, PRE, DST, AMP,
+  CAB, EQ, MOD, DLY, RVB, N>S).
+
+APP / EDITOR
+- Tela de escolha do canal MIDI e controle de brilho redesenhados.
+- Simulação da tela real do controlador no editor de chaves, com a fonte da tela,
+  em todos os estilos (MX-4/6 e MX-8, incluindo as telas do Stomp).

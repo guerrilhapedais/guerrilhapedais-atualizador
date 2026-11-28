@@ -1,0 +1,222 @@
+/* Guerrilha — "aparelho vivo" do mx.html.
+   A foto do controlador mostra o estado da atualização. Só LÊ a página (barra de progresso,
+   texto do progresso, indicador "Conectado" e a origem do firmware); não chama nem altera o app.js. */
+(function () {
+  'use strict';
+  var root = document.getElementById('guiaVivo');
+  if (!root) return;
+
+  // Fotos 900x671. fs = [x, y, raioX, raioY] do anel de cada chave, na ordem FS1..FSn.
+  // tela = cantos [sup-esq, sup-dir, inf-dir, inf-esq] da tela na foto; tw/th = resolução da tela.
+  var MODELOS = {
+    mx4: { img: 'assets/guia/mx4-ang.jpg', tw: 240, th: 240, usb: [300, 318],
+      tela: [[400, 292], [480, 237], [555, 297], [475, 352]],
+      fs: [[200.5, 513, 44, 37], [398, 379, 41, 33], [592, 246.5, 39, 28.5], [753.5, 130, 37.5, 31]] },
+    mx6: { img: 'assets/guia/mx6-ang.jpg', tw: 240, th: 240, usb: [330, 352],
+      tela: [[437, 293], [503, 252], [556, 294], [493, 338]],
+      fs: [[135, 560.5, 35, 31.5], [292, 457, 33, 28], [436.5, 362, 31.5, 25], [586, 261.5, 30.4, 22.5], [705.5, 180, 29.5, 21], [815.3, 105, 28.7, 19.5]] },
+    mx8: { img: 'assets/guia/mx8-ang.jpg', tw: 480, th: 320, usb: [200, 296],
+      tela: [[335, 316], [510, 195], [617, 283], [445, 406]],
+      fs: [[306, 585.5, 38, 34.5], [488, 450, 35.2, 30], [650, 327.5, 33, 27.5], [796, 217, 32, 25],
+           [130.5, 392, 35.5, 29], [309.3, 275, 33.7, 27], [469.5, 172, 31.5, 23], [614.3, 76, 30.3, 21]] }
+  };
+  var W0 = 900, H0 = 671;
+
+  var foto = root.querySelector('.av-photo');
+  var img = root.querySelector('.av-img');
+  var tela = root.querySelector('.av-tela');
+  var capN = root.querySelector('.av-n');
+  var capT = root.querySelector('.av-caption p');
+  var tabs = document.querySelectorAll('[data-modelo]');
+  var chain = document.querySelectorAll('#avChain li');
+  var meter = document.getElementById('avMeter');
+  var pct = document.getElementById('avPct');
+  var leds = [], tag, usb, modelo = 'mx6', ultimo = '';
+
+  for (var i = 0; i < 24; i++) meter.appendChild(document.createElement('i'));
+
+  // ---- perspectiva: retângulo (w,h) -> quadrilátero ----
+  function resolve(A, b) {
+    var n = 8, i, j, k;
+    for (i = 0; i < n; i++) {
+      var p = i; for (j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j;
+      var t = A[i]; A[i] = A[p]; A[p] = t; t = b[i]; b[i] = b[p]; b[p] = t;
+      for (j = i + 1; j < n; j++) { var f = A[j][i] / A[i][i]; b[j] -= f * b[i]; for (k = i; k < n; k++) A[j][k] -= f * A[i][k]; }
+    }
+    var x = new Array(n);
+    for (i = n - 1; i >= 0; i--) { var s = b[i]; for (j = i + 1; j < n; j++) s -= A[i][j] * x[j]; x[i] = s / A[i][i]; }
+    return x;
+  }
+  function matriz(w, h, q) {
+    var src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], X = q[i][0], Y = q[i][1];
+      A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+      A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+    }
+    var m = resolve(A, b);
+    return 'matrix3d(' + [m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, 1].join(',') + ')';
+  }
+  function posicionaTela() {
+    var m = MODELOS[modelo], W = foto.clientWidth, H = foto.clientHeight;
+    if (!W || !H) return;
+    var q = m.tela.map(function (p) { return [p[0] / W0 * W, p[1] / H0 * H]; });
+    tela.style.width = m.tw + 'px'; tela.style.height = m.th + 'px';
+    tela.style.transform = matriz(m.tw, m.th, q);
+  }
+
+  function nome() { return modelo.toUpperCase().replace('MX', 'MX-'); }
+  function pc(v, t) { return (v / t * 100).toFixed(3) + '%'; }
+
+  function monta(id) {
+    var m = MODELOS[id]; modelo = id;
+    img.src = m.img; img.alt = 'Foto do ' + nome();
+    foto.querySelectorAll('.av-led, .av-tag, .av-usb').forEach(function (n) { n.remove(); });
+    leds = m.fs.map(function (c) {
+      var d = document.createElement('span'); d.className = 'av-led';
+      d.style.left = pc(c[0], W0); d.style.top = pc(c[1], H0);
+      d.style.width = pc(c[2] * 2, W0); d.style.height = pc(c[3] * 2, H0);
+      foto.appendChild(d); return d;
+    });
+    tag = document.createElement('span'); tag.className = 'av-tag';
+    tag.style.left = pc(m.fs[0][0], W0); tag.style.top = pc(m.fs[0][1] - m.fs[0][3], H0);
+    if (m.fs[0][0] / W0 < 0.2) tag.classList.add('av-tag--esq');
+    foto.appendChild(tag);
+    usb = document.createElement('span'); usb.className = 'av-usb';
+    usb.style.left = pc(m.usb[0], W0); usb.style.top = pc(m.usb[1], H0);
+    usb.textContent = 'LIGUE O USB · PORTA DVC (ATRÁS)';
+    foto.appendChild(usb);
+    tela.classList.toggle('w480', m.tw === 480);
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.modelo === id)); });
+    try { localStorage.setItem('gp_guia_modelo', id); } catch (e) {}
+    posicionaTela(); ultimo = ''; atualiza();
+  }
+
+  function setLeds(fn) { leds.forEach(function (l, i) { l.className = 'av-led ' + (fn(i) || ''); }); }
+  function setTag(txt, cls) { var esq = tag.classList.contains('av-tag--esq'); tag.textContent = txt || ''; tag.className = 'av-tag' + (esq ? ' av-tag--esq' : '') + (txt ? ' show ' + (cls || '') : ''); }
+  function legenda(n, t) { capN.textContent = n; capT.textContent = t; }
+  function setChain(agora, feitos, erro) {
+    chain.forEach(function (li, k) { li.className = k < feitos ? 'done' : (k === agora ? (erro ? 'now err' : 'now') : ''); });
+  }
+  function setMeter(v, cls) {
+    var n = Math.round(v * 24 / 100);
+    meter.querySelectorAll('i').forEach(function (b, k) { b.className = k < n ? 'on ' + (cls || '') : ''; });
+    pct.textContent = Math.round(v) + '%';
+  }
+  // Texto na tela: cada linha encolhe para caber na largura (Bank Gothic é larga, ~0,95em por letra)
+  function setTela(html) {
+    tela.innerHTML = html || ''; tela.classList.toggle('on', !!html);
+    var m = MODELOS[modelo], base = { l1: 26, big: 88, l2: 22 };
+    if (m.tw === 480) base = { l1: 34, big: 130, l2: 30 };
+    Object.keys(base).forEach(function (c) {
+      var e = tela.querySelector('.' + c); if (!e) return;
+      var n = Math.max(2, e.textContent.length);
+      e.style.fontSize = Math.min(base[c], (m.tw * 0.9) / (n * 0.95)).toFixed(1) + 'px';
+    });
+  }
+  function piscaTela() { tela.classList.remove('flick'); void tela.offsetWidth; tela.classList.add('flick'); }
+
+  // ---- estado real da página ----
+  var elProg = document.getElementById('progress');
+  var elLabel = document.getElementById('progressLabel');
+  var elStatus = document.getElementById('statusState');
+  var elFab = document.getElementById('fwSourceFactory');
+  function estadoReal() {
+    var v = elProg ? Number(elProg.value) || 0 : 0;
+    var txt = elLabel ? elLabel.textContent || '' : '';
+    var con = !!(elStatus && elStatus.classList.contains('status-pill--on'));
+    var fab = !!(elFab && elFab.checked);
+    if (/falha/i.test(txt)) return { s: 'erro', fab: fab };
+    if (v >= 100 || /conclu/i.test(txt)) return { s: 'pronto', fab: fab };
+    if (v >= 2) return { s: 'gravando', v: v, fab: fab, txt: txt };
+    if (con) return { s: 'conectado', fab: fab };
+    return { s: 'espera', fab: fab };
+  }
+
+  // ---- "como entrar no modo gravação" em loop enquanto desconectado ----
+  var FASES = [{ t: 1500, f: 'off' }, { t: 2400, f: 'fs1' }, { t: 2400, f: 'usb' }, { t: 2800, f: 'branco' }];
+  var fase = 0, faseAte = 0;
+  var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function desenhaEspera(f) {
+    root.classList.toggle('av--off', f === 'off');
+    usb.classList.toggle('show', f === 'usb' || f === 'branco');
+    setTela(''); setChain(0, 0); setMeter(0);
+    if (f === 'off') { setLeds(function () { return ''; }); setTag(''); legenda('PASSO 1', 'Comece com o controlador desligado e o cabo USB solto.'); }
+    if (f === 'fs1') { setLeds(function (i) { return i === 0 ? 'c-red pulse' : ''; }); setTag('FS1 · SEGURE'); legenda('PASSO 1', 'Segure a FS1…'); }
+    if (f === 'usb') { setLeds(function (i) { return i === 0 ? 'c-red pulse' : ''; }); setTag('FS1 · SEGURE'); legenda('PASSO 1', '…e, sem soltar, ligue o cabo USB na porta DVC.'); }
+    if (f === 'branco') { setLeds(function () { return 'c-white'; }); setTag('FS1 · SOLTE', 'white'); legenda('PASSO 2', 'LEDs brancos: pode soltar a FS1. Agora clique em Conectar dispositivo.'); }
+  }
+
+  function atualiza() {
+    if (!leds.length) return;
+    var e = estadoReal();
+    document.body.classList.toggle('av--fab', e.fab);
+    document.body.classList.toggle('av--rec', e.s === 'gravando');
+    var chave = e.s + '|' + (e.v || 0) + '|' + e.fab + '|' + modelo;
+    if (e.s === 'espera') {
+      var agora = Date.now();
+      if (reduz) { if (ultimo !== chave) desenhaEspera('branco'); ultimo = chave; return; }
+      if (ultimo.indexOf('espera') !== 0) { fase = 0; faseAte = 0; }
+      if (agora >= faseAte) { desenhaEspera(FASES[fase].f); faseAte = agora + FASES[fase].t; fase = (fase + 1) % FASES.length; }
+      ultimo = chave; return;
+    }
+    if (chave === ultimo) return;
+    ultimo = chave;
+    root.classList.remove('av--off'); usb.classList.remove('show'); setTag('');
+    var cor = e.fab ? 'c-amber' : 'c-red';
+    switch (e.s) {
+      case 'conectado':
+        setLeds(function (i) { return i === 0 ? 'c-blue' : 'c-white'; }); setChain(2, 2); setMeter(0);
+        if (e.fab) {
+          setTela('<div class="l1">' + nome() + '</div><div class="big amb">FÁBRICA</div><div class="l2">APAGA TUDO</div>');
+          legenda('FÁBRICA', 'Restauração de fábrica escolhida: apaga presets, calibrações e configurações. Use só se o controlador não ligar.');
+        } else {
+          setTela('<div class="l1">CONECTADO</div><div class="big blu">' + nome() + '</div><div class="l2">PRONTO P/ GRAVAR</div>');
+          legenda('PASSO 3', 'Controlador conectado. Escolha a origem do firmware e clique em Gravar firmware.');
+        }
+        piscaTela(); break;
+      case 'gravando':
+        var p = Math.max(0, Math.min(1, (e.v - 18) / 78)), n = leds.length, aceso = p * n;
+        setLeds(function (i) { return i < Math.floor(aceso) ? cor : (i === Math.floor(aceso) && e.v >= 18 ? cor + ' pulse' : ''); });
+        setChain(3, 3); setMeter(e.v, e.fab ? 'amb' : '');
+        var tit = e.v < 18 ? 'PREPARANDO' : (e.fab ? 'RESTAURANDO' : 'GRAVANDO');
+        setTela('<div class="l1">' + tit + '</div><div class="big">' + Math.round(e.v) + '<span class="' + (e.fab ? 'amb' : 'red') + '">%</span></div>' +
+          '<div class="bar' + (e.fab ? ' amb' : '') + '"><i style="width:' + Math.round(e.v) + '%"></i></div><div class="l2 dim">NÃO DESCONECTE</div>');
+        legenda(e.fab ? 'FÁBRICA' : 'PASSO 4', 'Gravando… cada chave que acende é um pedaço do caminho. Não desconecte o cabo.');
+        break;
+      case 'pronto':
+        setLeds(function () { return 'c-green'; }); setChain(5, 5); setMeter(100, 'g');
+        setTela('<div class="l1">' + nome() + '</div><div class="big grn">OK</div><div class="l2 grn">' + (e.fab ? 'RESTAURADO' : 'ATUALIZADO') + '</div>');
+        legenda('PRONTO', 'Concluído! O controlador está reiniciando.'); piscaTela(); break;
+      case 'erro':
+        setLeds(function () { return 'c-red blink'; }); setChain(3, 3, true); setMeter(0);
+        setTela('<div class="l1">FALHA</div><div class="big red">ERRO</div><div class="l2">REFAÇA O PASSO 1</div>');
+        legenda('ERRO', 'A gravação parou. Abra o registro técnico, refaça o modo gravação (FS1 + USB) e tente de novo.'); break;
+    }
+  }
+
+  // ---- notas da versão no visor (texto puro, sem HTML) ----
+  (function notas() {
+    var box = document.getElementById('avNotes'), ver = document.getElementById('avNotesVer');
+    var dir = document.documentElement.getAttribute('data-firmware-dir') || 'latest-mx';
+    fetch('firmware/' + dir + '/manifest.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (m && m.version) ver.textContent = 'Versão ' + m.version;
+        var arq = (m && typeof m.notas === 'string' && m.notas.trim()) ? m.notas.trim() : 'notas-da-versao.txt';
+        return fetch('firmware/' + dir + '/' + arq, { cache: 'no-store' });
+      })
+      .then(function (r) { return r && r.ok ? r.text() : ''; })
+      .then(function (t) { box.textContent = t.trim() || 'Sem notas para esta versão.'; })
+      .catch(function () { box.textContent = 'Não foi possível carregar as notas da versão.'; });
+  })();
+
+  tabs.forEach(function (b) { b.addEventListener('click', function () { monta(b.dataset.modelo); }); });
+  window.addEventListener('resize', posicionaTela);
+  if (window.ResizeObserver) new ResizeObserver(posicionaTela).observe(foto);
+  img.addEventListener('load', posicionaTela);
+  var salvo = 'mx6';
+  try { salvo = localStorage.getItem('gp_guia_modelo') || salvo; } catch (e) {}
+  monta(MODELOS[salvo] ? salvo : 'mx6');
+  setInterval(atualiza, 200);
+})();

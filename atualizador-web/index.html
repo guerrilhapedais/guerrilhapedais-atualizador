@@ -3,113 +3,297 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#090a0c" />
-  <meta name="description" content="Atualizador de firmware, editores e manual dos controladores Guerrilha Pedais (linhas MX, MT e MT-S)." />
-  <title>Guerrilha Pedais — Atualizador de firmware</title>
+  <meta name="theme-color" content="#050506" />
+  <meta name="description" content="Atualizadores de firmware, editores e manuais dos controladores Guerrilha Pedais (linhas MX, MT e MT-S)." />
+  <title>Guerrilha Pedais — Atualizar, configurar e aprender</title>
   <link rel="icon" href="assets/guerrilha-app-icone-180.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/guerrilha-app-icone-180.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @font-face { font-family: "BankGothic GP"; src: url("assets/bankgothic-md-bt.ttf") format("truetype"); font-display: swap; }
+    :root {
+      --bg: #050506; --metal-1: #2a2b30; --metal-2: #141518; --metal-3: #0b0c0e;
+      --text: #f2efe8; --muted: #8f8a82; --line: rgba(255,255,255,.08);
+      --red: #ff3b30; --blue: #2f8bff; --amber: #ffb02e;
+      --display: "BankGothic GP", "Bank Gothic", "Arial Black", sans-serif;
+      --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--ui); color: var(--text); background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+    a { color: inherit; }
+    .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; background: #fff; color: #000; padding: 8px 12px; border-radius: 8px; z-index: 9; }
+
+    /* fundo: chapa de metal escovado + brilho */
+    .bg { position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(900px 520px at 50% 18%, rgba(255,59,48,.16), transparent 70%),
+        radial-gradient(700px 420px at 12% 90%, rgba(47,139,255,.10), transparent 70%),
+        radial-gradient(700px 420px at 88% 90%, rgba(255,176,46,.08), transparent 70%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #0b0c0f, #050506 60%); }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; }
+
+    /* ===== HERO: o "controlador" ===== */
+    .unit { position: relative; margin: 8px auto 34px; max-width: 760px; padding: 18px 18px 22px; border-radius: 26px;
+      background: linear-gradient(180deg, var(--metal-1), var(--metal-2) 55%, var(--metal-3));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 80px -30px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.6); }
+    .screw { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8a8a90, #2a2a2e 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5); }
+    .screw::after { content: ""; position: absolute; left: 2px; right: 2px; top: 5px; height: 2px; background: rgba(0,0,0,.6); transform: rotate(35deg); }
+    .s1 { left: 12px; top: 12px; } .s2 { right: 12px; top: 12px; } .s3 { left: 12px; bottom: 12px; } .s4 { right: 12px; bottom: 12px; }
+    .unit__top { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); letter-spacing: .14em; font-size: 14px; color: #d9d4ca; }
+    .brand img { width: 28px; height: 28px; object-fit: contain; }
+    .usb { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .usb i { width: 8px; height: 8px; border-radius: 50%; background: #34d058; box-shadow: 0 0 10px #34d058; animation: blink 2.4s infinite; }
+    .lcd { position: relative; margin: 0 16px; border-radius: 10px; padding: 8px; background: #020203; box-shadow: inset 0 3px 10px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.06); }
+    .lcd__glass { position: relative; aspect-ratio: 3 / 1; border-radius: 4px; overflow: hidden; display: grid; place-items: center;
+      background: radial-gradient(120% 140% at 50% 0%, #10131c, #030305); }
+    .lcd__glass::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+    .lcd__code { font-family: var(--display); font-size: clamp(40px, 9vw, 86px); line-height: 1; letter-spacing: .02em; }
+    .lcd__code b { font-weight: 400; color: #fff; } .lcd__code span { color: #38bdf8; text-shadow: 0 0 18px rgba(56,189,248,.45); }
+    .lcd__msg { font-family: var(--display); font-size: clamp(13px, 2.4vw, 20px); letter-spacing: .18em; color: var(--red); min-height: 1.3em; margin-top: 6px; text-align: center; text-shadow: 0 0 14px rgba(255,59,48,.5); }
+    .lcd__msg::after { content: "▌"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+    .lcd__inner { display: flex; flex-direction: column; align-items: center; }
+    /* MX-8 desenhado (SVG): a tela e as chaves 1-2-3 acompanham os cartoes */
+    .foto { position: relative; margin: 0 16px; }
+    .mx-svg{display:block;width:100%;height:auto;overflow:visible}
+    .mx-num{font-family:"GP Tela","BankGothic GP","Bank Gothic",sans-serif;font-size:27px;fill:#eef0f2;text-anchor:middle}
+    .mx-lab{font-family:"GP Tela","BankGothic GP","Bank Gothic",sans-serif;font-size:12.5px;letter-spacing:2.5px;fill:#eef0f2}
+    .mx-led{stroke:transparent;transition:stroke .25s, filter .25s}
+    .mx-led-fill{fill:transparent;transition:fill .25s}
+    .mx-fs.on .mx-led{stroke:var(--c);filter:url(#fGlow)}
+    .mx-fs.on .mx-led-fill{fill:color-mix(in srgb,var(--c) 22%,transparent)}
+    .mx-fs.pulse .mx-led{animation:mxp .9s ease-in-out infinite}
+    .mx-fs.blink .mx-led{animation:mxb .5s steps(1) infinite}
+    @keyframes mxp{50%{stroke-width:9;opacity:.75}}
+    @keyframes mxb{50%{opacity:.1}}
+    .mx-fs .mx-knob{transition:transform .15s}
+    .mx-fs.press .mx-knob{transform:scale(.9)}
+    .mx-lcd{width:313px;height:211px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"GP Tela",sans-serif;text-align:center;line-height:1;background:#040405;opacity:0;transition:opacity .35s}
+    .mx-lcd.on{opacity:1}
+    @media (prefers-reduced-motion: reduce){.mx-fs .mx-led,.mx-lcd{animation:none!important;transition:none!important}}
+    .foto .mx-lcd { opacity: 1; }
+    .foto .lcd__code { font-size: 104px; }
+    .foto .lcd__msg { font-size: 22px; margin-top: 10px; }
+    .unit h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .lead { text-align: center; color: #cfcac1; margin: 16px 16px 0; font-size: 15px; }
+
+    /* ===== AS TRES "CHAVES" ===== */
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .fs { --c: var(--red); position: relative; border-radius: 22px; padding: 22px 20px 20px; text-align: center;
+      background: linear-gradient(180deg, var(--metal-1), var(--metal-2) 60%, var(--metal-3));
+      border: 1px solid rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 50px -28px rgba(0,0,0,.95);
+      transition: transform .2s ease, box-shadow .2s ease; }
+    .fs--ed { --c: var(--blue); } .fs--man { --c: var(--amber); }
+    .fs:hover, .fs:focus-within { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 60px -26px color-mix(in oklab, var(--c) 45%, #000); }
+
+    /* footswitch com anel de LED */
+    .knob { position: relative; width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 50%, #0a0a0c 0 54%, transparent 55%), conic-gradient(from 0deg, var(--c), color-mix(in oklab, var(--c) 40%, #000), var(--c), color-mix(in oklab, var(--c) 40%, #000), var(--c));
+      box-shadow: 0 0 26px -4px var(--c), 0 0 0 6px #0c0d10, 0 0 0 7px rgba(255,255,255,.06); animation: breathe 3.2s ease-in-out infinite; }
+    .fs--ed .knob { animation-delay: .6s; } .fs--man .knob { animation-delay: 1.2s; }
+    .knob__cap { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; color: var(--c);
+      background: radial-gradient(circle at 35% 30%, #5a5b62, #1a1b1f 70%); box-shadow: inset 0 2px 3px rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.7), 0 4px 10px rgba(0,0,0,.7); }
+    .knob__cap svg { width: 26px; height: 26px; filter: drop-shadow(0 0 6px var(--c)); }
+    .fs:hover .knob { animation-duration: 1.1s; }
+
+    .fs__n { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--c); }
+    .fs__t { font-family: var(--display); font-weight: 400; font-size: 24px; letter-spacing: .08em; margin: 4px 0 6px; text-transform: uppercase; }
+    .fs__d { color: #bdb8af; font-size: 14px; line-height: 1.45; margin: 0 auto 16px; max-width: 30ch; min-height: 3em; }
+    .models { display: grid; gap: 8px; }
+    .m { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; padding: 11px 14px; border-radius: 12px;
+      background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); transition: border-color .15s, background .15s; }
+    .m:hover, .m:focus-visible { border-color: var(--c); background: color-mix(in oklab, var(--c) 14%, rgba(0,0,0,.35)); outline: none; }
+    .m__name { font-family: var(--display); font-size: 17px; letter-spacing: .06em; }
+    .m__info { font-size: 12px; color: var(--muted); text-align: right; }
+    .m__go { color: var(--c); font-weight: 800; margin-left: 4px; }
+    .m--soon { opacity: .4; pointer-events: none; border-style: dashed; }
+    .tag { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); margin-left: 6px; vertical-align: 2px; font-family: var(--ui); }
+
+    .note { margin: 28px auto 0; max-width: 760px; text-align: center; color: #bdb8af; font-size: 14px; }
+    .note strong { color: var(--text); }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--muted); }
+
+    @keyframes breathe { 0%, 100% { box-shadow: 0 0 16px -6px var(--c), 0 0 0 6px #0c0d10, 0 0 0 7px rgba(255,255,255,.06); filter: brightness(.85); }
+                         50% { box-shadow: 0 0 34px 0 var(--c), 0 0 0 6px #0c0d10, 0 0 0 7px rgba(255,255,255,.06); filter: brightness(1.1); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .knob, .usb i, .lcd__msg::after { animation: none !important; } .fs { transition: none; } }
+    @media (max-width: 860px) { .board { grid-template-columns: 1fr; } .unit { border-radius: 20px; } }
+  </style>
 </head>
-<body class="home-page">
-  <a class="skip-link" href="#main">Pular para o conteúdo</a>
-  <div class="layout layout--home">
-    <header class="home-hero" role="banner">
-      <div class="home-hero__glow" aria-hidden="true"></div>
-      <div class="home-hero__inner">
-        <img
-          class="home-hero__logo"
-          src="assets/guerrilha-app-emblema.png"
-          width="108"
-          height="108"
-          alt="Guerrilha Pedais"
-          style="width: clamp(7rem, 22vw, 9rem); border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 22px rgba(40, 110, 255, 0.45)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));"
-          decoding="async"
-          fetchpriority="high"
-          onerror="this.style.display='none'"
-        />
-        <p class="home-hero__eyebrow">Atualização por USB</p>
-        <h1 class="home-hero__title">Guerrilha Pedais</h1>
-        <p class="home-hero__sub">Escolha o modelo do seu controlador.</p>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <div class="wrap">
+    <header class="unit">
+      <span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span>
+      <div class="unit__top">
+        <span class="brand"><img src="assets/guerrilha-app-emblema.png" alt="" onerror="this.style.display='none'" />GUERRILHA PEDAIS</span>
+        <span class="usb"><i></i>Direto pelo cabo USB</span>
       </div>
+      <div class="foto" aria-hidden="true">
+<svg class="mx-svg mx-mx8" viewBox="-20 -20 1016 507" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Controlador MX-8">
+<defs>
+ <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2f33"/><stop offset=".5" stop-color="#232427"/><stop offset="1" stop-color="#1b1c1f"/></linearGradient>
+ <filter id="fMatte" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="7" result="n"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0" in="n" result="w"/><feComposite in="w" in2="SourceGraphic" operator="in"/></filter>
+ <radialGradient id="gKnob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d9dce1"/><stop offset=".7" stop-color="#9aa0a8"/><stop offset="1" stop-color="#5d636b"/></radialGradient>
+ <linearGradient id="gNut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset=".5" stop-color="#a4a9b1"/><stop offset="1" stop-color="#6b7179"/></linearGradient>
+ <radialGradient id="gDisc" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#cfd6dd" stop-opacity=".10"/><stop offset=".9" stop-color="#dfe6ee" stop-opacity=".32"/><stop offset="1" stop-color="#f4f8fc" stop-opacity=".55"/></radialGradient>
+ <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="gScrew" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a8f96"/><stop offset="1" stop-color="#1e1f22"/></radialGradient>
+ <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="fSh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".55"/></filter>
+</defs>
+<g filter="url(#fSh)"><rect width="976" height="467" rx="7" fill="url(#gBody)"/></g>
+<rect width="976" height="467" rx="7" fill="#fff" filter="url(#fMatte)" opacity=".9"/>
+<rect x=".75" y=".75" width="974.5" height="465.5" rx="6.5" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="1.5"/>
+<path d="M8 1.5H968" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/>
+<rect x="329.0" y="125.0" width="321.0" height="219.0" rx="3" fill="#0b0b0d" stroke="#000"/>
+<rect class="mx-screen" x="333.0" y="129.0" width="313.0" height="211.0" fill="#040405"/>
+<foreignObject class="mx-lcd-fo" x="333.0" y="129.0" width="313.0" height="211.0"><div xmlns="http://www.w3.org/1999/xhtml" class="mx-lcd" style="width:313.0px;height:211.0px"><div class="lcd__code"><b>A</b><span id="lcdNum">1</span></div><div class="lcd__msg" id="lcdMsg">ATUALIZAR</div></div></foreignObject>
+<rect x="333.0" y="129.0" width="313.0" height="211.0" fill="url(#gGlass)" pointer-events="none"/>
+<circle cx="310.0" cy="133.0" r="6.5" fill="url(#gScrew)" stroke="#000" stroke-opacity=".6"/><circle cx="310.0" cy="133.0" r="2.2" fill="#0d0d0f"/>
+<circle cx="695.0" cy="133.0" r="6.5" fill="url(#gScrew)" stroke="#000" stroke-opacity=".6"/><circle cx="695.0" cy="133.0" r="2.2" fill="#0d0d0f"/>
+<circle cx="310.0" cy="336.0" r="6.5" fill="url(#gScrew)" stroke="#000" stroke-opacity=".6"/><circle cx="310.0" cy="336.0" r="2.2" fill="#0d0d0f"/>
+<circle cx="695.0" cy="336.0" r="6.5" fill="url(#gScrew)" stroke="#000" stroke-opacity=".6"/><circle cx="695.0" cy="336.0" r="2.2" fill="#0d0d0f"/>
+<path d="M518.67 101.40 C518.37 101.28 517.52 101.09 516.79 100.98 C514.63 100.67 513.75 99.42 513.75 96.71 C513.75 95.06 513.96 94.54 515.19 93.21 C515.83 92.51 515.75 91.97 514.89 91.26 C514.60 91.02 514.50 90.46 514.50 89.13 C514.50 86.55 514.70 85.79 515.47 85.39 C516.18 85.03 519.95 84.78 525.62 84.73 C530.53 84.69 530.41 84.68 531.22 85.44 C531.91 86.08 531.96 86.27 532.07 88.44 C532.17 90.37 532.11 90.89 531.72 91.62 C531.12 92.74 531.13 92.97 531.79 93.67 C532.45 94.37 532.73 97.71 532.28 99.38 C531.96 100.58 530.83 101.39 529.83 101.14 C529.49 101.05 528.85 101.09 528.41 101.24 C527.42 101.56 519.40 101.70 518.67 101.40 Z M481.55 101.02 C478.96 100.71 479.24 100.05 484.06 94.96 C485.13 93.83 486.00 92.77 486.00 92.60 C486.00 92.16 485.20 91.26 482.28 88.39 C478.85 85.02 478.75 84.52 481.45 84.34 C483.55 84.20 484.10 84.50 486.46 87.02 C487.61 88.26 488.75 89.25 489.00 89.25 C489.25 89.25 490.48 88.22 491.73 86.96 C493.89 84.80 494.08 84.67 495.24 84.56 C498.30 84.26 498.52 85.11 496.06 87.79 C492.81 91.33 492.25 91.99 492.25 92.31 C492.25 92.49 493.83 94.23 495.77 96.19 C498.79 99.25 499.27 99.84 499.20 100.43 L499.12 101.12 L497.10 101.12 L495.08 101.12 L492.46 98.44 C489.14 95.02 489.20 95.03 486.62 97.94 C484.24 100.62 483.56 101.26 483.17 101.21 C483.01 101.20 482.28 101.11 481.55 101.02 Z M452.31 100.82 C451.32 100.63 451.24 100.08 451.37 93.83 C451.51 87.29 451.67 85.04 452.06 84.56 C452.44 84.09 453.97 84.19 454.86 84.74 C455.30 85.02 456.39 86.14 457.27 87.25 C458.15 88.35 459.31 89.73 459.84 90.31 C460.38 90.89 461.08 91.78 461.41 92.30 C462.15 93.47 462.78 93.51 463.54 92.44 C464.20 91.50 468.21 86.45 469.07 85.46 C470.18 84.19 472.49 84.27 472.99 85.59 C473.28 86.37 473.41 96.95 473.14 98.83 C472.90 100.54 472.26 101.15 471.01 100.88 C469.80 100.61 469.69 100.12 469.79 95.41 C469.87 91.16 469.87 91.12 469.33 91.05 C468.92 90.99 468.67 91.18 468.35 91.80 C468.12 92.25 467.12 93.58 466.14 94.75 C465.16 95.92 464.04 97.30 463.65 97.81 C462.62 99.18 462.08 99.07 460.47 97.16 C459.73 96.29 458.73 95.04 458.25 94.38 C456.13 91.49 455.81 91.12 455.35 91.12 C454.74 91.12 454.45 93.17 454.49 97.19 C454.53 100.90 454.34 101.21 452.31 100.82 Z M527.75 97.85 C529.27 97.63 529.80 96.05 528.72 94.97 C528.22 94.47 528.03 94.45 523.22 94.56 C520.48 94.63 518.20 94.72 518.15 94.78 C517.33 95.72 517.34 96.89 518.18 97.43 C519.19 98.09 524.52 98.33 527.75 97.85 Z M503.17 94.48 C501.96 94.28 501.91 94.22 501.89 92.74 C501.87 91.06 502.06 90.97 505.46 91.05 C508.11 91.12 508.33 91.16 508.78 91.73 C509.37 92.46 509.22 93.65 508.46 94.30 C507.95 94.75 505.36 94.83 503.17 94.48 Z M527.43 91.10 C528.84 90.89 529.44 89.44 528.51 88.51 C528.05 88.05 527.66 88.01 523.69 88.01 C519.19 88.01 518.21 88.20 518.04 89.09 C517.93 89.65 518.87 90.70 519.88 91.14 C520.60 91.46 525.22 91.44 527.43 91.10 Z M540.05 72.02 C537.93 71.91 537.17 71.78 536.99 71.50 C536.67 70.99 536.69 66.09 537.01 65.48 C537.24 65.04 537.56 65.00 540.40 65.00 C542.12 65.00 543.74 65.11 543.99 65.24 C544.75 65.65 545.02 66.90 544.84 69.10 C544.67 71.14 544.04 72.32 543.20 72.20 C543.02 72.18 541.60 72.09 540.05 72.02 Z M506.06 71.80 C505.30 71.69 505.09 71.19 504.93 69.10 C504.66 65.73 505.24 64.19 506.30 65.50 C506.68 65.97 506.74 66.32 506.61 67.49 C506.40 69.30 506.71 69.58 509.09 69.75 C510.75 69.87 510.88 69.92 511.11 70.56 C511.26 71.00 511.26 71.34 511.11 71.48 C510.87 71.71 507.10 71.94 506.06 71.80 Z M476.77 71.41 C476.05 71.08 475.91 70.45 475.96 67.63 C476.00 65.94 476.12 65.02 476.34 64.80 C476.58 64.56 477.46 64.47 479.39 64.48 C481.77 64.49 482.16 64.55 482.61 65.00 C483.36 65.75 482.88 66.36 481.47 66.45 C479.81 66.55 479.60 66.67 480.09 67.21 C480.64 67.82 480.61 67.98 479.83 68.80 L479.16 69.50 L480.56 69.50 C482.45 69.50 483.14 70.12 482.40 71.14 C482.09 71.56 481.73 71.63 479.66 71.63 C478.35 71.63 477.05 71.53 476.77 71.41 Z M495.78 71.48 C494.21 71.27 493.97 70.83 494.02 68.15 C494.08 64.87 494.24 64.75 498.45 64.75 C502.56 64.75 502.50 64.70 502.50 68.21 C502.50 71.64 502.36 71.79 499.18 71.70 C497.91 71.66 496.38 71.56 495.78 71.48 Z M514.40 71.23 C513.74 70.71 513.73 70.67 513.80 67.91 L513.88 65.12 L514.50 65.12 C515.10 65.12 515.13 65.20 515.26 67.06 C515.42 69.35 515.55 69.51 517.24 69.67 C518.96 69.83 519.15 69.61 519.36 67.25 C519.53 65.32 519.80 64.70 520.27 65.17 C520.40 65.30 520.61 66.52 520.74 67.89 C521.09 71.43 520.94 71.60 517.57 71.69 C515.35 71.74 514.99 71.69 514.40 71.23 Z M532.80 71.45 C532.35 71.00 532.40 65.99 532.86 65.36 C533.20 64.90 533.25 64.90 533.65 65.30 C534.00 65.64 534.08 66.20 534.08 68.35 C534.08 71.36 533.68 72.33 532.80 71.45 Z M547.98 71.34 C547.72 71.04 547.63 70.23 547.65 68.46 C547.70 64.63 548.38 64.33 551.23 66.89 C553.43 68.87 553.83 68.89 554.00 67.00 C554.11 65.83 554.20 65.62 554.62 65.62 C555.09 65.62 555.13 65.82 555.20 68.40 C555.30 72.42 554.83 72.63 551.72 69.96 C549.55 68.09 549.17 68.11 549.00 70.11 C548.87 71.67 548.55 72.04 547.98 71.34 Z M466.99 70.99 C466.35 70.35 466.24 65.27 466.87 64.75 C467.10 64.56 468.22 64.44 469.89 64.41 L472.54 64.38 L473.27 65.19 C474.09 66.11 474.26 67.52 473.64 68.40 C473.44 68.68 473.25 69.47 473.20 70.15 C473.10 71.83 472.51 71.89 470.87 70.39 C470.19 69.76 469.56 69.25 469.46 69.25 C469.13 69.25 468.50 70.03 468.35 70.62 C468.15 71.43 467.59 71.59 466.99 70.99 Z M487.45 70.81 C487.09 70.43 486.51 69.56 486.15 68.88 C485.79 68.19 485.28 67.34 485.00 67.00 C484.73 66.66 484.48 65.98 484.44 65.50 C484.38 64.68 484.42 64.62 485.11 64.62 C485.70 64.62 486.02 64.86 486.68 65.75 C488.51 68.22 488.84 68.41 489.38 67.32 C490.20 65.71 491.09 64.75 491.78 64.75 C493.08 64.75 493.13 65.47 491.97 67.67 C489.92 71.54 488.84 72.29 487.45 70.81 Z M444.29 71.03 C443.47 70.51 443.18 65.57 443.91 64.52 C444.31 63.95 444.40 63.94 446.69 64.10 C450.90 64.39 452.75 66.26 451.74 69.17 C451.24 70.61 450.28 71.03 447.29 71.14 C445.82 71.20 444.48 71.15 444.29 71.03 Z M427.04 70.06 C426.79 69.03 426.84 64.96 427.11 64.52 C427.53 63.85 428.59 64.26 429.91 65.62 C430.64 66.38 431.33 67.00 431.45 67.00 C431.56 67.00 432.19 66.38 432.84 65.62 C434.10 64.17 434.66 63.96 435.34 64.72 C435.70 65.11 435.76 65.64 435.70 68.03 L435.62 70.88 L435.00 70.88 C434.44 70.88 434.36 70.75 434.25 69.75 C434.09 68.35 433.53 68.16 432.76 69.24 C432.08 70.18 431.20 70.24 430.40 69.38 C430.08 69.03 429.59 68.75 429.30 68.75 C428.80 68.75 428.71 68.90 428.39 70.31 C428.15 71.39 427.33 71.23 427.04 70.06 Z M438.89 70.77 C438.80 70.63 438.66 69.39 438.58 68.02 C438.45 65.93 438.49 65.42 438.84 64.89 C439.85 63.35 440.76 64.55 440.72 67.37 C440.68 70.27 440.51 70.86 439.71 70.95 C439.35 70.99 438.98 70.91 438.89 70.77 Z M454.76 70.52 C454.62 70.25 454.50 68.84 454.50 67.38 C454.50 65.15 454.56 64.71 454.91 64.58 C455.18 64.47 455.50 64.63 455.81 65.01 C456.24 65.54 456.27 65.85 456.11 67.99 C455.91 70.83 455.42 71.75 454.76 70.52 Z M525.97 70.31 C525.83 69.93 525.77 69.18 525.84 68.64 C526.01 67.34 525.70 66.84 524.62 66.64 C524.01 66.53 523.64 66.28 523.45 65.85 C522.97 64.81 523.44 64.63 526.44 64.71 C529.02 64.78 530.25 65.11 530.25 65.74 C530.25 66.20 529.45 66.75 528.78 66.75 C527.81 66.75 527.50 67.18 527.50 68.53 C527.50 70.75 526.56 71.84 525.97 70.31 Z M542.75 69.50 C543.31 68.94 543.36 68.57 543.01 67.64 C542.77 67.03 542.67 67.00 540.89 67.00 C539.29 67.00 538.98 67.07 538.76 67.48 C538.39 68.16 538.44 68.80 538.89 69.44 C539.43 70.22 541.99 70.26 542.75 69.50 Z M500.24 69.10 C500.44 68.91 500.60 68.35 500.60 67.86 C500.60 66.79 500.23 66.51 498.80 66.50 C496.85 66.50 495.45 67.82 496.17 68.97 C496.67 69.75 499.44 69.84 500.24 69.10 Z M448.62 69.00 C449.90 68.51 449.77 66.96 448.40 66.51 C446.37 65.84 444.87 67.39 446.07 68.94 C446.36 69.31 447.71 69.35 448.62 69.00 Z M550.50 55.93 C549.90 55.62 549.87 55.52 549.81 52.87 C549.73 49.13 549.70 49.04 548.50 48.85 C546.96 48.60 546.67 48.27 546.57 46.60 C546.46 44.75 546.84 43.95 547.97 43.72 C549.44 43.42 549.62 43.04 549.71 40.01 C549.81 36.82 550.01 36.49 551.95 36.34 C554.10 36.18 554.44 36.94 554.35 41.75 C554.19 50.15 554.03 54.76 553.88 55.24 C553.58 56.18 551.74 56.56 550.50 55.93 Z M557.27 55.93 C556.93 55.76 556.57 55.29 556.46 54.88 C556.34 54.46 556.29 49.67 556.33 44.23 C556.41 34.52 556.43 34.31 556.99 33.16 C557.68 31.72 560.10 29.67 561.59 29.26 C562.60 28.99 565.96 29.04 566.45 29.34 C567.23 29.82 567.38 33.89 566.65 34.88 C566.48 35.12 565.81 35.33 564.95 35.42 C562.65 35.66 562.21 36.30 562.08 39.61 C561.95 43.04 562.02 43.15 564.31 43.38 C566.71 43.61 567.00 43.89 567.00 45.93 C567.00 48.33 566.25 49.45 564.89 49.11 C564.03 48.89 562.29 49.45 561.89 50.07 C561.61 50.51 561.59 50.91 561.79 51.98 C562.06 53.46 561.74 55.23 561.07 55.90 C560.62 56.34 558.12 56.37 557.27 55.93 Z M575.64 55.69 C575.35 55.29 575.25 54.51 575.25 52.81 C575.25 51.17 575.13 50.25 574.86 49.71 L574.46 48.95 L572.79 49.12 C570.57 49.34 570.23 49.08 569.97 46.97 C569.75 45.17 570.04 43.88 570.75 43.50 C571.01 43.36 571.90 43.25 572.73 43.25 C574.74 43.25 574.95 42.92 575.16 39.47 L575.32 36.85 L574.49 36.16 C573.81 35.58 573.52 35.49 572.80 35.62 C571.68 35.83 570.54 35.35 570.35 34.60 C570.26 34.27 570.24 33.11 570.29 32.03 C570.40 29.49 570.78 29.00 572.60 29.00 C575.47 29.01 578.26 30.46 579.81 32.75 L580.57 33.87 L580.45 44.58 C580.34 53.74 580.27 55.34 579.94 55.66 C579.70 55.91 578.94 56.08 577.79 56.14 C576.19 56.23 575.99 56.19 575.64 55.69 Z M505.34 55.63 C504.42 54.99 504.20 53.32 504.29 47.45 C504.36 42.75 504.32 41.96 503.98 41.62 C503.49 41.13 497.44 41.03 496.87 41.50 C496.06 42.17 496.27 45.01 497.15 45.35 C497.36 45.43 498.24 45.50 499.10 45.50 C501.29 45.50 501.63 45.80 501.58 47.76 C501.54 49.55 501.10 50.19 499.72 50.47 C499.04 50.61 498.75 50.88 498.23 51.82 C497.88 52.47 497.06 53.62 496.41 54.38 L495.22 55.75 L493.51 55.75 C491.39 55.75 491.00 55.61 491.00 54.85 C491.00 54.17 492.33 51.47 493.18 50.42 C493.83 49.61 493.73 49.29 492.49 48.15 C492.06 47.74 491.60 47.18 491.47 46.90 C491.34 46.61 491.07 46.09 490.87 45.75 C490.63 45.34 490.51 44.38 490.50 42.91 C490.50 40.90 490.57 40.56 491.23 39.41 C492.92 36.46 494.03 35.96 499.25 35.81 C503.65 35.68 503.25 35.69 505.82 35.76 C509.09 35.85 508.87 35.18 508.92 45.17 C508.95 49.82 508.86 54.03 508.74 54.52 C508.38 55.88 506.55 56.48 505.34 55.63 Z M512.25 55.84 C511.01 55.33 511.00 55.27 511.00 49.38 C511.00 42.60 510.89 42.85 513.64 43.09 C514.76 43.18 515.68 43.38 515.79 43.56 C516.11 44.05 516.05 55.44 515.73 55.64 C515.36 55.87 512.70 56.02 512.25 55.84 Z M519.00 55.53 C518.39 55.04 518.37 54.93 518.33 51.58 C518.30 49.68 518.34 45.67 518.42 42.68 C518.59 36.29 518.59 36.28 520.72 36.19 C521.90 36.14 522.12 36.22 522.65 36.83 C523.21 37.48 523.25 37.72 523.24 40.45 C523.24 42.06 523.11 44.56 522.96 46.00 C522.54 50.05 522.55 50.12 523.13 50.13 C523.41 50.14 524.01 50.30 524.46 50.48 C525.13 50.76 525.67 50.77 527.33 50.54 C532.32 49.84 533.46 50.29 533.68 53.06 C533.79 54.38 533.73 54.87 533.39 55.39 L532.96 56.04 L528.29 55.90 C525.73 55.82 523.29 55.74 522.88 55.72 C522.46 55.70 521.56 55.76 520.88 55.85 C519.84 55.99 519.52 55.94 519.00 55.53 Z M536.85 55.76 C536.05 55.43 536.02 55.20 535.87 48.30 C535.80 44.77 535.68 41.40 535.61 40.82 C535.53 40.24 535.61 39.07 535.77 38.23 C536.05 36.82 536.15 36.66 536.94 36.33 C537.87 35.94 539.00 36.06 539.94 36.66 C540.46 36.99 540.50 37.18 540.50 39.72 C540.50 42.69 540.57 42.85 542.20 43.49 C543.90 44.17 544.37 46.94 542.98 48.10 C542.54 48.47 541.90 48.75 541.49 48.75 C540.51 48.75 539.94 49.65 540.02 51.05 C540.16 53.42 540.00 55.21 539.61 55.61 C539.19 56.03 537.72 56.11 536.85 55.76 Z M453.12 55.56 C450.63 55.47 450.50 55.32 450.50 52.70 C450.50 50.14 450.30 50.21 457.28 50.35 C462.22 50.45 462.77 50.42 462.97 50.04 C463.09 49.81 463.24 47.84 463.31 45.66 C463.43 42.10 463.40 41.65 463.00 41.25 C462.61 40.86 462.03 40.82 457.34 40.87 C452.29 40.92 451.09 40.80 450.70 40.17 C450.59 40.01 450.51 39.06 450.50 38.06 C450.50 35.84 450.92 35.26 452.56 35.23 C457.95 35.13 465.66 35.33 466.45 35.60 C467.87 36.07 468.58 37.61 468.39 39.75 C468.30 40.64 468.26 42.11 468.29 43.00 C468.32 43.89 468.32 44.96 468.30 45.38 C468.28 45.79 468.17 48.12 468.07 50.55 C467.95 53.22 467.76 55.09 467.60 55.25 C467.33 55.52 457.87 55.72 453.12 55.56 Z M484.50 55.25 C484.05 54.80 483.99 54.37 483.95 51.19 C483.88 46.88 483.89 46.16 484.07 43.76 C484.27 41.07 484.30 41.10 480.78 40.89 C478.10 40.73 477.67 40.76 476.67 41.21 C474.85 42.01 474.59 43.08 475.84 44.62 C476.41 45.32 476.54 45.36 478.34 45.37 C480.68 45.38 481.08 45.68 481.11 47.47 C481.13 48.87 480.47 49.83 479.29 50.12 C478.65 50.28 477.25 51.41 477.25 51.77 C477.25 52.14 475.18 55.02 474.74 55.25 C474.16 55.57 471.00 55.57 470.51 55.26 C470.06 54.98 470.43 53.70 471.40 52.19 C471.73 51.68 472.00 51.16 472.00 51.04 C472.00 50.92 472.23 50.62 472.50 50.38 C473.23 49.72 473.12 49.22 472.03 48.15 C470.47 46.63 469.66 42.97 470.25 40.12 C470.61 38.41 471.66 37.24 473.81 36.16 L475.24 35.45 L479.18 35.68 C481.49 35.82 483.54 35.82 484.12 35.69 C485.62 35.36 487.47 35.69 488.20 36.43 C488.78 37.00 488.80 37.15 488.63 38.71 C488.53 39.63 488.47 43.65 488.49 47.65 C488.54 56.06 488.62 55.75 486.36 55.75 C485.33 55.75 484.88 55.63 484.50 55.25 Z M434.00 55.12 C431.64 54.65 429.38 52.95 428.28 50.83 C428.09 50.46 428.00 48.01 428.00 43.30 C428.00 36.61 428.02 36.29 428.52 35.66 C428.88 35.19 429.27 35.00 429.83 35.00 C431.05 35.00 432.43 35.46 432.65 35.94 C432.76 36.18 432.86 39.21 432.87 42.67 L432.88 48.96 L433.48 49.60 C433.87 50.02 434.36 50.25 434.86 50.26 C436.21 50.27 437.00 51.27 437.00 52.97 C437.00 55.18 436.40 55.61 434.00 55.12 Z M440.34 54.86 C439.84 54.37 439.75 54.02 439.75 52.67 C439.75 50.78 439.88 50.63 441.75 50.34 C443.71 50.03 443.79 49.71 443.78 42.07 L443.78 36.01 L444.42 35.51 C445.35 34.78 447.24 34.81 447.93 35.56 C449.04 36.79 449.07 36.99 448.76 42.43 C448.60 45.24 448.54 47.88 448.63 48.28 C449.28 51.23 445.83 54.98 442.15 55.33 C441.11 55.43 440.84 55.36 440.34 54.86 Z M406.08 54.74 C403.90 54.31 402.09 53.04 401.03 51.18 L400.28 49.86 L400.22 41.37 C400.15 31.75 400.12 31.91 402.13 29.96 C403.75 28.40 405.69 27.75 408.76 27.75 C411.53 27.75 411.93 27.99 412.54 30.03 C412.84 31.02 412.47 33.53 411.95 34.12 C411.82 34.26 410.66 34.38 409.36 34.39 C407.54 34.40 406.90 34.49 406.60 34.80 C406.07 35.32 405.82 38.36 405.85 43.79 C405.87 47.54 405.92 48.00 406.36 48.48 C406.65 48.80 407.10 49.00 407.48 48.97 C411.21 48.70 412.12 49.25 412.37 51.93 C412.52 53.64 412.49 53.78 411.90 54.37 C411.33 54.95 411.10 55.00 409.20 54.97 C408.06 54.96 406.66 54.85 406.08 54.74 Z M415.81 54.85 C414.87 54.43 414.43 51.74 415.02 50.04 C415.33 49.15 415.98 48.96 418.33 49.06 C420.13 49.14 420.50 48.76 420.50 46.84 C420.50 45.16 420.00 44.75 417.93 44.75 C416.16 44.75 415.56 44.46 415.11 43.39 C414.80 42.63 414.80 42.14 415.14 39.84 C415.33 38.63 416.01 38.48 420.73 38.61 C426.80 38.77 426.83 38.82 426.18 46.48 L425.79 51.04 L424.88 52.42 C423.58 54.37 422.47 54.83 418.88 54.92 C417.36 54.96 415.98 54.92 415.81 54.85 Z M452.56 47.69 C452.12 47.13 451.95 44.42 452.32 43.91 C452.81 43.24 459.51 43.20 460.23 43.86 C460.82 44.39 461.13 46.38 460.77 47.32 L460.51 48.00 L456.66 48.00 C453.88 48.00 452.74 47.91 452.56 47.69 Z M512.07 42.20 C511.93 42.02 511.75 41.48 511.67 41.00 C511.60 40.52 511.46 39.83 511.37 39.47 C511.25 39.01 511.33 38.71 511.63 38.47 C511.86 38.28 512.32 37.87 512.66 37.56 C513.44 36.85 513.50 36.85 514.85 37.76 C516.14 38.63 516.23 38.89 515.86 40.75 L515.58 42.12 L514.48 42.16 C513.87 42.19 513.14 42.28 512.86 42.37 C512.55 42.47 512.23 42.40 512.07 42.20 Z M415.89 34.32 C415.13 33.92 415.06 33.71 414.86 30.95 C414.61 27.57 414.42 27.68 420.15 27.79 C424.56 27.87 424.73 27.89 425.35 28.47 C426.80 29.84 427.02 32.84 425.76 34.10 C425.27 34.59 424.97 34.62 420.85 34.62 C417.89 34.62 416.29 34.53 415.89 34.32 Z" fill="#eef0f2" fill-rule="evenodd"/>
+<polygon points="814.0,171.0 868.6,202.5 868.6,265.5 814.0,297.0 759.4,265.5 759.4,202.5" fill="none" stroke="#eef0f2" stroke-width="4.50" stroke-linejoin="round"/>
+<line x1="764.9" y1="205.6" x2="775.8" y2="211.9" stroke="#eef0f2" stroke-width="4.50" stroke-linecap="round"/>
+<line x1="863.1" y1="205.6" x2="852.2" y2="211.9" stroke="#eef0f2" stroke-width="4.50" stroke-linecap="round"/>
+<line x1="814.0" y1="290.7" x2="814.0" y2="278.1" stroke="#eef0f2" stroke-width="4.50" stroke-linecap="round"/>
+<polygon points="814.0,203.0 822.2,225.7 846.3,226.5 827.3,241.3 834.0,264.5 814.0,251.0 794.0,264.5 800.7,241.3 781.7,226.5 805.8,225.7" fill="#eef0f2"/>
+<text x="125.0" y="96.9" class="mx-num" style="font-size:27.0px">5</text>
+<text x="293.0" y="96.9" class="mx-num" style="font-size:27.0px">6</text>
+<text x="685.0" y="96.9" class="mx-num" style="font-size:27.0px">7</text>
+<text x="856.0" y="99.9" class="mx-num" style="font-size:27.0px">8</text>
+<text x="115.0" y="379.9" class="mx-num" style="font-size:27.0px">1</text>
+<text x="286.0" y="381.9" class="mx-num" style="font-size:27.0px">2</text>
+<text x="686.0" y="381.9" class="mx-num" style="font-size:27.0px">3</text>
+<text x="850.0" y="381.9" class="mx-num" style="font-size:27.0px">4</text>
+<polygon points="118.0,433.6 148.0,429.0 148.0,434.4 118.0,434.4" fill="#eef0f2"/>
+<polygon points="271.0,433.6 298.0,429.0 298.0,434.4 271.0,434.4" fill="#eef0f2"/>
+<text x="210.0" y="436.5" class="mx-lab" text-anchor="middle" style="font-size:12.5px;letter-spacing:2.5px">BANK DOWN</text>
+<polygon points="393.0,433.6 428.0,429.0 428.0,434.4 393.0,434.4" fill="#eef0f2"/>
+<polygon points="553.0,433.6 588.0,429.0 588.0,434.4 553.0,434.4" fill="#eef0f2"/>
+<text x="488.0" y="436.5" class="mx-lab" text-anchor="middle" style="font-size:12.5px;letter-spacing:2.5px">STOMP</text>
+<polygon points="688.0,438.6 723.0,434.0 723.0,439.4 688.0,439.4" fill="#eef0f2"/>
+<polygon points="833.0,438.6 868.0,434.0 868.0,439.4 833.0,439.4" fill="#eef0f2"/>
+<text x="769.0" y="441.5" class="mx-lab" text-anchor="middle" style="font-size:12.5px;letter-spacing:2.5px">BANK UP</text>
+<g class="mx-fs" data-fs="5" transform="translate(68.0 60.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="6" transform="translate(348.0 60.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="7" transform="translate(628.0 60.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="8" transform="translate(908.0 60.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="1" transform="translate(68.0 408.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="2" transform="translate(348.0 408.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="3" transform="translate(629.0 408.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+<g class="mx-fs" data-fs="4" transform="translate(910.0 408.0) scale(1.000)">
+<circle r="44" fill="url(#gDisc)" stroke="#e9eef4" stroke-opacity=".55" stroke-width="1.2"/>
+<circle class="mx-led" r="41" fill="none" stroke-width="6"/><circle class="mx-led-fill" r="44"/>
+<polygon points="0.0,-27.0 23.4,-13.5 23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5" fill="url(#gNut)" stroke="#4b5057"/>
+<circle r="21.5" fill="#6f757d"/><g class="mx-knob"><circle r="19" fill="url(#gKnob)" stroke="#5b6068"/><ellipse cx="-5" cy="-7" rx="8" ry="5" fill="#fff" opacity=".55"/></g></g>
+</svg>
+      </div>
+      <h1>Guerrilha Pedais — atualizadores, editores e manuais</h1>
+      <p class="lead">Pise na chave certa: atualize, configure ou aprenda a usar o seu controlador.</p>
     </header>
 
-    <main id="main" tabindex="-1">
-      <section class="home-group" aria-labelledby="g-firmware">
-        <h2 class="home-group__title" id="g-firmware">Atualizar firmware</h2>
-        <div class="product-picker product-picker--three">
-          <a href="mx.html" class="product-card product-card--mx" aria-label="Linha MX — abrir atualizador">
-            <span class="product-card__kicker">Linha MX · atual</span>
-            <h3 class="product-card__title">MX</h3>
-            <p class="product-card__desc">MX-4, MX-6 e MX-8.</p>
-            <span class="product-card__version" data-manifest="firmware/latest-mx/manifest.json">Versão —</span>
-            <span class="product-card__cta">Abrir atualizador →</span>
-          </a>
-
-          <a href="mt.html" class="product-card product-card--mt" aria-label="Linha MT — abrir atualizador">
-            <span class="product-card__kicker">Linha clássica</span>
-            <h3 class="product-card__title">MT</h3>
-            <p class="product-card__desc">Série MT.</p>
-            <span class="product-card__version" data-manifest="firmware/latest/manifest.json">Versão —</span>
-            <span class="product-card__cta">Abrir atualizador →</span>
-          </a>
-
-          <a href="mt-s.html" class="product-card product-card--mts" aria-label="Linha MT-S — abrir atualizador">
-            <span class="product-card__kicker">Linha S</span>
-            <h3 class="product-card__title">MT-S</h3>
-            <p class="product-card__desc">Série MT-S.</p>
-            <span class="product-card__version" data-manifest="firmware/latest-s/manifest.json">Versão —</span>
-            <span class="product-card__cta">Abrir atualizador →</span>
-          </a>
+    <main id="main" class="board" tabindex="-1">
+      <section class="fs fs--fw" aria-labelledby="t-fw">
+        <div class="knob" aria-hidden="true"><span class="knob__cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></div>
+        <div class="fs__n">Chave 1</div>
+        <h2 class="fs__t" id="t-fw">Atualizar</h2>
+        <p class="fs__d">Grava o firmware mais novo no controlador pelo cabo USB.</p>
+        <div class="models">
+          <a class="m" href="mx.html"><span class="m__name">MX<span class="tag">Atual</span></span><span class="m__info"><span data-manifest="firmware/latest-mx/manifest.json">MX-4 · MX-6 · MX-8</span><span class="m__go"> →</span></span></a>
+          <a class="m" href="mt.html"><span class="m__name">MT</span><span class="m__info"><span data-manifest="firmware/latest/manifest.json">Série MT</span><span class="m__go"> →</span></span></a>
+          <a class="m" href="mt-s.html"><span class="m__name">MT-S</span><span class="m__info"><span data-manifest="firmware/latest-s/manifest.json">Série MT-S</span><span class="m__go"> →</span></span></a>
         </div>
       </section>
 
-      <section class="home-group" aria-labelledby="g-tools">
-        <h2 class="home-group__title" id="g-tools">Configurar e aprender</h2>
-        <div class="product-picker product-picker--tools">
-          <a href="editor-mx/controlador-midi.html" class="product-card product-card--tool" aria-label="Editor MX — abrir no navegador">
-            <span class="product-card__kicker">Editor · Beta</span>
-            <h3 class="product-card__title">MX</h3>
-            <p class="product-card__desc">Configure o controlador MX no navegador.</p>
-            <span class="product-card__cta">Abrir editor →</span>
-          </a>
-          <a href="editor-mt/controlador-midi.html" class="product-card product-card--tool" aria-label="Editor MT — abrir no navegador">
-            <span class="product-card__kicker">Editor · Beta</span>
-            <h3 class="product-card__title">MT</h3>
-            <p class="product-card__desc">Configure o controlador MT no navegador.</p>
-            <span class="product-card__cta">Abrir editor →</span>
-          </a>
-          <a href="editorpro/controlador-midi.html" class="product-card product-card--tool" aria-label="Editor MT-S — abrir no navegador">
-            <span class="product-card__kicker">Editor</span>
-            <h3 class="product-card__title">MT-S</h3>
-            <p class="product-card__desc">Configure o controlador MT-S no navegador.</p>
-            <span class="product-card__cta">Abrir editor →</span>
-          </a>
-          <a href="manual.html" class="product-card product-card--tool product-card--manual" aria-label="Manual do usuário da linha MX">
-            <span class="product-card__kicker">Manual do usuário</span>
-            <h3 class="product-card__title">MX</h3>
-            <p class="product-card__desc">Ligações, modos das chaves, telas e conexões.</p>
-            <span class="product-card__cta">Ler manual →</span>
-          </a>
+      <section class="fs fs--ed" aria-labelledby="t-ed">
+        <div class="knob" aria-hidden="true"><span class="knob__cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span></div>
+        <div class="fs__n">Chave 2</div>
+        <h2 class="fs__t" id="t-ed">Configurar</h2>
+        <p class="fs__d">Editores no navegador: bancos, chaves, LEDs, tela e conexões.</p>
+        <div class="models">
+          <a class="m" href="editor-mx/controlador-midi.html"><span class="m__name">MX<span class="tag">Beta</span></span><span class="m__info">Editor MX<span class="m__go"> →</span></span></a>
+          <a class="m" href="editor-mt/controlador-midi.html"><span class="m__name">MT<span class="tag">Beta</span></span><span class="m__info">Editor MT<span class="m__go"> →</span></span></a>
+          <a class="m" href="editorpro/controlador-midi.html"><span class="m__name">MT-S</span><span class="m__info">Editor MT-S<span class="m__go"> →</span></span></a>
+        </div>
+      </section>
+
+      <section class="fs fs--man" aria-labelledby="t-man">
+        <div class="knob" aria-hidden="true"><span class="knob__cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h8"/><path d="M8 11h6"/></svg></span></div>
+        <div class="fs__n">Chave 3</div>
+        <h2 class="fs__t" id="t-man">Aprender</h2>
+        <p class="fs__d">Manuais com imagens: ligações, modos das chaves, telas e conexões.</p>
+        <div class="models">
+          <a class="m" href="manual.html"><span class="m__name">MX</span><span class="m__info">Manual do usuário<span class="m__go"> →</span></span></a>
+          <div class="m m--soon" aria-disabled="true"><span class="m__name">MT</span><span class="m__info">Em breve</span></div>
+          <div class="m m--soon" aria-disabled="true"><span class="m__name">MT-S</span><span class="m__info">Em breve</span></div>
         </div>
       </section>
     </main>
 
-    <p class="home-hint">
-      Use <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> no computador. Nada é enviado para a internet: a gravação acontece direto pelo cabo USB.
-    </p>
-
-    <footer>
-      <p>Guerrilha Pedais — atualização de firmware por USB.</p>
-    </footer>
+    <p class="note">Use <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> no computador. Nada é enviado para a internet: tudo acontece direto pelo cabo USB.</p>
+    <footer>Guerrilha Pedais · <a href="privacidade.html">Privacidade</a> · <a href="mailto:dev@guerrilhapedais.com.br">dev@guerrilhapedais.com.br</a></footer>
   </div>
   <script>
-    /* Versão de cada linha lida do manifest.json publicado (sem rede externa). */
+    /* Versao de cada linha (manifest.json publicado). */
     document.querySelectorAll("[data-manifest]").forEach(function (el) {
+      var base = el.textContent;
       fetch(el.getAttribute("data-manifest"), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (m) { el.textContent = m && m.version ? "Versão " + m.version : ""; if (!el.textContent) el.hidden = true; })
-        .catch(function () { el.hidden = true; });
+        .then(function (m) { if (m && m.version) el.textContent = "Versão " + m.version; })
+        .catch(function () { el.textContent = base; });
     });
+    /* "Tela" do controlador: troca A1/A2/A3 conforme a chave em foco + mensagem. */
+    (function () {
+      var num = document.getElementById("lcdNum"), msg = document.getElementById("lcdMsg");
+      var items = [["1", "ATUALIZAR", "#ff3b30"], ["2", "CONFIGURAR", "#2f8bff"], ["3", "APRENDER", "#ffb02e"]];
+      var cards = document.querySelectorAll(".fs"), i = 0, hold = false;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var aneis = [1, 2, 3].map(function (n) { return document.querySelector('.foto .mx-fs[data-fs="' + n + '"]'); });
+      function show(k) { aneis.forEach(function (r, q) { if (!r) return; r.classList.toggle("on", q === k); r.style.setProperty("--c", items[k][2]); }); num.textContent = items[k][0]; msg.textContent = items[k][1]; msg.style.color = items[k][2]; msg.style.textShadow = "0 0 14px " + items[k][2]; }
+      show(0);
+      cards.forEach(function (c, k) {
+        c.addEventListener("mouseenter", function () { hold = true; show(k); });
+        c.addEventListener("focusin", function () { hold = true; show(k); });
+        c.addEventListener("mouseleave", function () { hold = false; });
+      });
+      if (!reduce) setInterval(function () { if (!hold) { i = (i + 1) % 3; show(i); } }, 2200);
+    })();
   </script>
 </body>
 </html>
