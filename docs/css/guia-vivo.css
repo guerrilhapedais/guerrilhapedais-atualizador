@@ -1,0 +1,102 @@
+/* Guerrilha — "aparelho vivo" (foto do controlador que mostra o estado da atualização) */
+@font-face { font-family: "GP Tela"; src: url("../assets/bankgothic-md-bt.ttf") format("truetype"); font-display: swap; }
+
+.gv {
+  --gv-red: #ff3b30; --gv-ok: #35e07a; --gv-blue: #3fa9ff; --gv-amber: #ffb02e;
+  margin: 0 0 1rem; border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #17181b, #0c0d0f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+}
+.gv__topo {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.7rem 1rem; background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.gv__titulo { margin: 0; font-family: "GP Tela", var(--font-display, sans-serif); font-weight: 400; letter-spacing: 0.16em; font-size: 0.95rem; color: #e6e1d7; text-transform: uppercase; }
+.gv__tabs { display: flex; gap: 0.35rem; }
+.gv__tabs button {
+  font-family: "GP Tela", sans-serif; font-size: 0.8rem; letter-spacing: 0.08em; cursor: pointer;
+  padding: 0.45rem 0.85rem; border-radius: 999px; color: #bdb8af; min-height: 36px;
+  background: #050506; border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.gv__tabs button[aria-pressed="true"] { color: #fff; border-color: var(--gv-red); background: linear-gradient(180deg, #ff5a50, #d4241c); box-shadow: 0 6px 16px -6px var(--gv-red); }
+.gv__tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.gv__palco { padding: clamp(14px, 3vw, 28px); background: radial-gradient(ellipse at 50% 40%, #1d1f24, #070708 75%); }
+.gv__foto { position: relative; width: 100%; margin: 0 auto; border-radius: 10px; box-shadow: 0 24px 40px -18px rgba(0, 0, 0, 0.95); }
+.gv__foto--fino { margin: 1.6rem auto 1.2rem; }
+.gv__img { display: block; width: 100%; height: 100%; border-radius: 10px; transition: filter 0.6s; }
+.gv--off .gv__img { filter: brightness(0.55) saturate(0.75); }
+
+.gv__led, .gv__tag, .gv__usb { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.gv__led { border-radius: 50%; border: 3px solid transparent; opacity: 0; transition: opacity 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.gv__led.c-red, .gv__led.c-white, .gv__led.c-blue, .gv__led.c-green, .gv__led.c-amber { opacity: 1; }
+.gv__led.c-red   { border-color: var(--gv-red);   box-shadow: 0 0 16px 5px rgba(255, 59, 48, 0.85), inset 0 0 10px rgba(255, 59, 48, 0.75); }
+.gv__led.c-white { border-color: #fff;            box-shadow: 0 0 16px 5px rgba(255, 255, 255, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.8); }
+.gv__led.c-blue  { border-color: var(--gv-blue);  box-shadow: 0 0 16px 5px rgba(63, 169, 255, 0.85), inset 0 0 10px rgba(63, 169, 255, 0.75); }
+.gv__led.c-green { border-color: var(--gv-ok);    box-shadow: 0 0 18px 6px rgba(53, 224, 122, 0.85), inset 0 0 10px rgba(53, 224, 122, 0.8); }
+.gv__led.c-amber { border-color: var(--gv-amber); box-shadow: 0 0 16px 5px rgba(255, 176, 46, 0.85), inset 0 0 10px rgba(255, 176, 46, 0.75); }
+.gv__led.pulse { animation: gv-pulso 0.9s ease-in-out infinite; }
+.gv__led.blink { animation: gv-pisca 0.5s steps(1) infinite; }
+@keyframes gv-pulso { 50% { filter: brightness(1.6); transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes gv-pisca { 50% { opacity: 0.15; } }
+
+.gv__tag {
+  transform: translate(-50%, calc(-100% - 6px)); white-space: nowrap; z-index: 3;
+  font-family: "GP Tela", sans-serif; font-size: clamp(10px, 1.4vw, 13px); letter-spacing: 0.12em;
+  color: #fff; background: var(--gv-red); padding: 3px 9px; border-radius: 6px;
+  box-shadow: 0 6px 16px -6px rgba(255, 59, 48, 0.9); opacity: 0; transition: opacity 0.3s;
+}
+.gv__tag.show { opacity: 1; }
+.gv__tag.white { background: #fff; color: #111; box-shadow: 0 0 18px rgba(255, 255, 255, 0.6); }
+/* FS1 do MX-4/MX-6 fica na borda esquerda: etiqueta não sai da foto */
+.gv__foto--fino .gv__tag { transform: translate(-22%, calc(-100% - 6px)); }
+
+.gv__usb {
+  transform: translate(-50%, -100%); white-space: nowrap; z-index: 3; opacity: 0; transition: opacity 0.3s;
+  font: 700 clamp(9px, 1.2vw, 11px) / 1 system-ui, sans-serif; letter-spacing: 0.1em; color: #fff;
+  background: #1d6fd6; padding: 5px 9px; border-radius: 6px; box-shadow: 0 0 0 0 rgba(63, 169, 255, 0.9);
+}
+.gv__usb::after { content: "▼"; position: absolute; left: 50%; top: 100%; transform: translate(-50%, -2px); color: #1d6fd6; font-size: 10px; }
+.gv__usb.show { opacity: 1; animation: gv-usb 1.2s ease-out infinite; }
+@keyframes gv-usb { 0% { box-shadow: 0 0 0 0 rgba(63, 169, 255, 0.9); } 100% { box-shadow: 0 0 0 12px rgba(63, 169, 255, 0); } }
+
+/* tela do controlador desenhada por cima da foto */
+.gv__tela {
+  position: absolute; container-type: size; overflow: hidden; border-radius: 2px;
+  background: #000; color: #fff; font-family: "GP Tela", sans-serif; text-align: center; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.4s;
+}
+.gv__tela.on { opacity: 1; }
+.gv__tela::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px), linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent 40%); }
+.gv__tela > div { flex: none; white-space: nowrap; }
+.gv__tela > * + * { margin-top: 4cqh; }
+.gv__tela .l1 { font-size: 10cqh; color: #bbb; letter-spacing: 0.06em; }
+.gv__tela .big { font-size: 30cqh; letter-spacing: 0.02em; }
+.gv__tela .l2 { font-size: 9cqh; letter-spacing: 0.04em; }
+.gv__tela .dim { color: #999; }
+.gv__tela .bar { flex: none; width: 82%; height: 7cqh; border: 1px solid #444; border-radius: 2px; overflow: hidden; }
+.gv__tela .bar > i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--gv-red) 0 6cqw, transparent 6cqw 7.5cqw); }
+.gv__tela .bar.amb > i { background: repeating-linear-gradient(90deg, var(--gv-amber) 0 6cqw, transparent 6cqw 7.5cqw); }
+/* telas quadradas (MX-4/MX-6) são pequenas na foto: só título + número grande + barra */
+.gv__tela:not(.gv__tela--larga) > * + * { margin-top: 6cqh; }
+.gv__tela:not(.gv__tela--larga) .l1 { font-size: 13cqh; }
+.gv__tela:not(.gv__tela--larga) .l2 { display: none; }
+.gv__tela:not(.gv__tela--larga) .bar { height: 9cqh; }
+.gv__tela .red { color: var(--gv-red); } .gv__tela .grn { color: var(--gv-ok); } .gv__tela .blu { color: var(--gv-blue); } .gv__tela .amb { color: var(--gv-amber); }
+.gv__tela.flick { animation: gv-flick 0.5s steps(2) 2; }
+@keyframes gv-flick { 50% { opacity: 0.2; } }
+
+.gv__legenda { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1rem; background: #020203; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.gv__n { font-family: "GP Tela", sans-serif; font-size: 12px; letter-spacing: 0.2em; color: var(--gv-red); white-space: nowrap; }
+.gv__legenda p { margin: 0; color: #eee8de; font-size: 15px; }
+@media (max-width: 600px) { .gv__legenda { flex-direction: column; align-items: flex-start; gap: 4px; } }
+
+.procedure__step.is-guia .num { background: #ff3b30 !important; color: #fff !important; box-shadow: 0 0 16px 2px rgba(255, 59, 48, 0.8) !important; }
+.procedure__step.is-guia .procedure__text { color: #fff !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gv__led, .gv__usb, .gv__tela { animation: none !important; transition: none !important; }
+}

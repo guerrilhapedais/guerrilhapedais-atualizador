@@ -1,0 +1,163 @@
+/* Guerrilha — "aparelho vivo": foto do controlador que mostra o estado da atualização.
+   Só observa a página (barra de progresso, texto do progresso, indicador "Conectado" e a
+   opção "Restauração de fábrica"). Não chama nem altera nada do app.js. */
+(function () {
+  'use strict';
+  var root = document.getElementById('guiaVivo');
+  if (!root) return;
+
+  // Coordenadas em pixels da foto recortada (vista de cima). fs = centro do anel de cada chave, na ordem FS1..FSn.
+  var MODELOS = {
+    mx4: { img: 'assets/guia/mx4-topo.jpg', w: 900, h: 213, r: 40, tela: [390, 52, 503, 146], usb: [446, 6],
+      fs: [[70, 142], [318, 140], [582, 140], [830, 142]] },
+    mx6: { img: 'assets/guia/mx6-topo.jpg', w: 1016, h: 175, r: 31, tela: [462, 40, 552, 128], usb: [507, 8],
+      fs: [[47, 106], [233, 106], [409, 106], [606, 106], [788, 106], [962, 106]] },
+    mx8: { img: 'assets/guia/mx8-topo.jpg', w: 1000, h: 495, r: 40, tela: [337, 140, 642, 350], usb: [500, 18],
+      fs: [[73, 410], [347, 412], [622, 413], [895, 415], [78, 68], [355, 70], [625, 70], [900, 72]] }
+  };
+
+  var foto = root.querySelector('.gv__foto');
+  var img = root.querySelector('.gv__img');
+  var tela = root.querySelector('.gv__tela');
+  var leg = root.querySelector('.gv__legenda p');
+  var legN = root.querySelector('.gv__legenda .gv__n');
+  var tabs = root.querySelectorAll('[data-modelo]');
+  var passos = document.querySelectorAll('.procedure__step');
+  var leds = [], tag, usb, modelo = 'mx6';
+
+  function pct(v, t) { return (v / t * 100).toFixed(3) + '%'; }
+
+  function monta(id) {
+    var m = MODELOS[id]; modelo = id;
+    foto.style.aspectRatio = m.w + ' / ' + m.h;
+    foto.classList.toggle('gv__foto--fino', m.h / m.w < 0.3);
+    img.src = m.img;
+    img.alt = 'Foto do ' + nome() + ' visto de cima';
+    foto.querySelectorAll('.gv__led, .gv__tag, .gv__usb').forEach(function (n) { n.remove(); });
+    leds = m.fs.map(function (c) {
+      var d = document.createElement('span');
+      d.className = 'gv__led';
+      d.style.left = pct(c[0], m.w); d.style.top = pct(c[1], m.h);
+      d.style.width = pct(m.r * 2, m.w); d.style.height = pct(m.r * 2, m.h);
+      foto.appendChild(d); return d;
+    });
+    tag = document.createElement('span'); tag.className = 'gv__tag';
+    tag.style.left = pct(m.fs[0][0], m.w); tag.style.top = pct(m.fs[0][1] - m.r, m.h);
+    foto.appendChild(tag);
+    usb = document.createElement('span'); usb.className = 'gv__usb';
+    usb.style.left = pct(m.usb[0], m.w); usb.style.top = pct(m.usb[1], m.h);
+    usb.textContent = 'LIGUE O USB · PORTA DVC (ATRÁS)';
+    foto.appendChild(usb);
+    var t = m.tela;
+    tela.style.left = pct(t[0], m.w); tela.style.top = pct(t[1], m.h);
+    tela.style.width = pct(t[2] - t[0], m.w); tela.style.height = pct(t[3] - t[1], m.h);
+    tela.classList.toggle('gv__tela--larga', (t[2] - t[0]) / (t[3] - t[1]) > 1.2);
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.modelo === id)); });
+    try { localStorage.setItem('gp_guia_modelo', id); } catch (e) {}
+    ultimo = ''; atualiza();
+  }
+  function nome() { return modelo.toUpperCase().replace('MX', 'MX-'); }
+
+  function setLeds(fn) { leds.forEach(function (l, i) { l.className = 'gv__led ' + (fn(i) || ''); }); }
+  function setTela(html) {
+    tela.innerHTML = html || ''; tela.classList.toggle('on', !!html);
+    // texto grande sempre cabe na largura da tela (Bank Gothic é larga: ~0,95em por letra)
+    var larga = tela.classList.contains('gv__tela--larga');
+    [['.big', larga ? 28 : 30], ['.l1', larga ? 10 : 13], ['.l2', 9]].forEach(function (q) {
+      var e = tela.querySelector(q[0]); if (!e) return;
+      var n = Math.max(2, e.textContent.length);
+      e.style.fontSize = 'min(' + q[1] + 'cqh, ' + (90 / (n * 0.95)).toFixed(1) + 'cqw)';
+    });
+  }
+  function setTag(txt, cls) { tag.textContent = txt || ''; tag.className = 'gv__tag' + (txt ? ' show ' + (cls || '') : ''); }
+  function setPasso(n) { passos.forEach(function (p, k) { p.classList.toggle('is-guia', k === n); }); }
+  function legenda(n, t) { legN.textContent = n; leg.textContent = t; }
+
+  // ---- leitura do estado real da página ----
+  var elProg = document.getElementById('progress');
+  var elLabel = document.getElementById('progressLabel');
+  var elStatus = document.getElementById('statusState');
+  var elFab = document.getElementById('fwSourceFactory');
+  function estadoReal() {
+    var v = elProg ? Number(elProg.value) || 0 : 0;
+    var txt = elLabel ? elLabel.textContent || '' : '';
+    var con = !!(elStatus && elStatus.classList.contains('status-pill--on'));
+    var fab = !!(elFab && elFab.checked);
+    if (/falha/i.test(txt)) return { s: 'erro', fab: fab };
+    if (v >= 100 || /conclu/i.test(txt)) return { s: 'pronto', fab: fab };
+    if (v >= 2) return { s: 'gravando', v: v, fab: fab, txt: txt };
+    if (con) return { s: 'conectado', fab: fab };
+    return { s: 'espera', fab: fab };
+  }
+
+  // ---- animação de "como entrar no modo gravação" (só enquanto desconectado) ----
+  var FASES = [
+    { t: 1500, f: 'off' }, { t: 2400, f: 'fs1' }, { t: 2400, f: 'usb' }, { t: 2600, f: 'branco' }
+  ];
+  var fase = 0, faseAte = 0;
+  var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function desenhaEspera(f) {
+    foto.classList.toggle('gv--off', f === 'off');
+    usb.classList.toggle('show', f === 'usb' || f === 'branco');
+    setTela('');
+    if (f === 'off') { setLeds(function () { return ''; }); setTag(''); setPasso(-1); legenda('PASSO 1', 'Comece com o controlador desligado e o cabo USB solto.'); }
+    if (f === 'fs1') { setLeds(function (i) { return i === 0 ? 'c-red pulse' : ''; }); setTag('FS1 · SEGURE'); setPasso(0); legenda('PASSO 1', 'Segure a FS1…'); }
+    if (f === 'usb') { setLeds(function (i) { return i === 0 ? 'c-red pulse' : ''; }); setTag('FS1 · SEGURE'); setPasso(1); legenda('PASSO 2', '…e, sem soltar, ligue o cabo USB na porta DVC.'); }
+    if (f === 'branco') { setLeds(function () { return 'c-white'; }); setTag('FS1 · SOLTE', 'white'); setPasso(2); legenda('PASSO 3', 'LEDs brancos: pode soltar a FS1. Agora clique em Conectar dispositivo.'); }
+  }
+
+  var ultimo = '';
+  function atualiza() {
+    if (!leds.length) return;
+    var e = estadoReal();
+    var chave = e.s + '|' + (e.v || 0) + '|' + e.fab + '|' + modelo;
+    if (e.s === 'espera') {
+      var agora = Date.now();
+      if (reduz) { if (ultimo !== chave) desenhaEspera('branco'); ultimo = chave; return; }
+      if (ultimo.indexOf('espera') !== 0) { fase = 0; faseAte = 0; }
+      if (agora >= faseAte) { desenhaEspera(FASES[fase].f); faseAte = agora + FASES[fase].t; fase = (fase + 1) % FASES.length; }
+      ultimo = chave; return;
+    }
+    if (chave === ultimo) return;
+    ultimo = chave;
+    foto.classList.remove('gv--off'); usb.classList.remove('show'); setTag('');
+    var cor = e.fab ? 'c-amber' : 'c-red';
+    switch (e.s) {
+      case 'conectado':
+        setLeds(function (i) { return i === 0 ? 'c-blue' : 'c-white'; }); setPasso(e.fab ? 5 : 4);
+        if (e.fab) {
+          setTela('<div class="l1">' + nome() + '</div><div class="big amb">FÁBRICA</div><div class="l2">APAGA TUDO</div>');
+          legenda('FÁBRICA', 'Restauração de fábrica escolhida: apaga presets, calibrações e configurações. Use só se o controlador não ligar.');
+        } else {
+          setTela('<div class="l1">CONECTADO</div><div class="big blu">' + nome() + '</div><div class="l2">PRONTO P/ GRAVAR</div>');
+          legenda('PASSO 5', 'Controlador conectado. Escolha a origem do firmware e clique em Gravar firmware.');
+        }
+        piscaTela(); break;
+      case 'gravando':
+        var p = Math.max(0, Math.min(1, (e.v - 18) / 78)), n = leds.length, aceso = p * n;
+        setLeds(function (i) { return i < Math.floor(aceso) ? cor : (i === Math.floor(aceso) && e.v >= 18 ? cor + ' pulse' : ''); });
+        setPasso(5);
+        var tit = e.fab ? (e.v < 18 ? 'PREPARANDO' : 'RESTAURANDO') : (e.v < 18 ? 'PREPARANDO' : 'GRAVANDO');
+        setTela('<div class="l1">' + tit + '</div><div class="big">' + Math.round(e.v) + '<span class="' + (e.fab ? 'amb' : 'red') + '">%</span></div>' +
+          '<div class="bar' + (e.fab ? ' amb' : '') + '"><i style="width:' + Math.round(e.v) + '%"></i></div><div class="l2 dim">NÃO DESCONECTE</div>');
+        legenda(e.fab ? 'FÁBRICA' : 'GRAVANDO', (e.txt ? e.txt + ' ' : '') + 'Cada chave que acende é um pedaço do caminho.');
+        break;
+      case 'pronto':
+        setLeds(function () { return 'c-green'; }); setPasso(-1);
+        setTela('<div class="l1">' + nome() + '</div><div class="big grn">OK</div><div class="l2 grn">' + (e.fab ? 'RESTAURADO' : 'ATUALIZADO') + '</div>');
+        legenda('PRONTO', 'Concluído! O controlador está reiniciando.'); piscaTela(); break;
+      case 'erro':
+        setLeds(function () { return 'c-red blink'; }); setPasso(-1);
+        setTela('<div class="l1">FALHA</div><div class="big red">ERRO</div><div class="l2">REFAÇA O PASSO 1</div>');
+        legenda('ERRO', 'A gravação parou. Veja o console, refaça o modo gravação (FS1 + USB) e tente de novo.'); break;
+    }
+  }
+  function piscaTela() { tela.classList.remove('flick'); void tela.offsetWidth; tela.classList.add('flick'); }
+
+  tabs.forEach(function (b) { b.addEventListener('click', function () { monta(b.dataset.modelo); }); });
+  var salvo = 'mx6';
+  try { salvo = localStorage.getItem('gp_guia_modelo') || salvo; } catch (e) {}
+  monta(MODELOS[salvo] ? salvo : 'mx6');
+  setInterval(atualiza, 200);
+})();

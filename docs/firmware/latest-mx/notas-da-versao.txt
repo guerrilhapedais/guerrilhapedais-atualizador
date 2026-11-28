@@ -1,33 +1,30 @@
-Notas da Versão — Guerrilha MX (rascunho da próxima versão)
-Renomeie para notas-da-versao.txt quando publicar o novo firmware.
+Notas da Versão — Guerrilha MX 1.0.4.0
 
 IMPORTANTE ANTES DE ATUALIZAR
 - Faça um backup em Sistema › Utilitário › Backup.
-- Esta versão grava os bancos num formato novo (versão 19). Depois de atualizar,
-  um firmware antigo não consegue ler os bancos gravados por ela.
-- Na primeira vez que abrir o app web depois da atualização, limpe o cache do
-  navegador (CTRL + F5).
+- Depois de atualizar, abra o app web e limpe o cache do navegador (CTRL + F5).
 
-TELA
-- Novo estilo QUAD (MX-8): cabeçalho com banco, nome do preset e BPM, e 8 quadrados
-  na cor do LED de cada chave. Em OFF o quadrado assume a cor de OFF.
-- Opção "Cor dos quadrados": cor do LED da chave ou uma cor escolhida.
-- Ícone de cada chave no estilo Quad: automático pelo nome ou escolhido no editor
-  (18 símbolos e 6 desenhos de onda).
-- Nomes por fase: cada chave pode mostrar um nome para ON, OFF, HOLD ON e HOLD OFF.
-  Nomes vindos do ToneX ou do Kemper continuam com prioridade.
-- Fundo do display: cores prontas e 16 gradientes no seletor de cor, e biblioteca
-  de fundos na opção Textura.
-- Afinador do ToneX One Plus / ToneX Plug na tela.
+MIDI E USB
+- MIDI IN do USB (PC): o MIDI que o computador envia para o controlador agora
+  chega e é repassado para a saída MIDI DIN. O envio pelo Bome e por outros
+  programas não trava mais.
+- Repasse do MIDI do Bluetooth: nova opção "MIDI do Bluetooth → saída" no card
+  Bluetooth (Desligado / MIDI DIN / USB / DIN + USB). No USB, o repasse vale para
+  todos os modos (ToneX/Host, Hub e Device). O que já funciona pelo Bluetooth
+  continua igual.
+- Kemper (USB Device): a comunicação com o Kemper só fica ativa no preset Kemper.
+  No modo genérico o controlador não envia mais mensagens para o Kemper.
+- Log de comandos: o MIDI que chega do PC (USB) e do Bluetooth aparece no log,
+  para conferir se está chegando.
+- Boss GX-1: suporte ao modo VENDOR da pedaleira (MIDI pelo USB).
 
-USB E MIDI
-- Pedaleiras SysEx (Boss GT-1): os comandos CC e PC são traduzidos automaticamente.
-- Hub: retomada automática do ToneX quando ele é ligado depois do controlador.
-- Erros de comunicação USB aparecem no sniffer (Bluetooth).
-- Dicionário MIDI por destino do hub: mapas separados para ToneX e MIDI.
+VALETON GP-5
+- Comunicação nos dois sentidos: as chaves ligadas aos efeitos (CC 0 a 9) mostram
+  se o efeito está ligado ou desligado na pedaleira, com o nome do efeito.
+- Cores dos LEDs e da tela no padrão da GP-5 para cada bloco (NR, PRE, DST, AMP,
+  CAB, EQ, MOD, DLY, RVB, N>S).
 
-CORREÇÕES
-- Modo Tap: não envia mais um PC "fantasma" com o número da chave.
-- Modo Tap e hub: comandos com estado On/Off passam a ser enviados.
-- Troca de modelo MX-4 → MX-6: o controlador não fica trocando de banco sozinho.
-- App: tela não dá mais zoom ao editar o nome de um estágio STG.
+APP / EDITOR
+- Tela de escolha do canal MIDI e controle de brilho redesenhados.
+- Simulação da tela real do controlador no editor de chaves, com a fonte da tela,
+  em todos os estilos (MX-4/6 e MX-8, incluindo as telas do Stomp).

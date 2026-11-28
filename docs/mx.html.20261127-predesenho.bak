@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-firmware-dir="latest-mx" data-flash-size="16MB" class="product-mx">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070708" />
+  <meta name="description" content="Atualizador de firmware MX Series Guerrilha Pedais por USB no navegador." />
+  <title>Guerrilha Pedais — MX Series · Atualizador</title>
+  <link rel="icon" href="assets/guerrilha-app-icone-180.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/guerrilha-app-icone-180.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/atualizador-vivo.css" />
+</head>
+<body class="av">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="layout av-wrap">
+    <header class="av-top">
+      <a href="index.html" class="av-back" aria-label="Voltar para o início">←</a>
+      <div class="av-brand">
+        <img src="assets/guerrilha-app-emblema.png" width="52" height="52" alt="" onerror="this.style.display='none'" />
+        <div><b>MX SERIES</b><small>ATUALIZADOR USB</small></div>
+      </div>
+      <span class="av-chip status-pill" id="statusState" aria-live="polite">Desconectado</span>
+      <span class="av-chip av-chip--ver" id="bundledSourceSub">Carregando…</span>
+      <div class="av-models" role="group" aria-label="Modelo do controlador">
+        <button type="button" data-modelo="mx4" aria-pressed="false">MX-4</button>
+        <button type="button" data-modelo="mx6" aria-pressed="true">MX-6</button>
+        <button type="button" data-modelo="mx8" aria-pressed="false">MX-8</button>
+      </div>
+    </header>
+
+    <div id="noSerial" class="warn" style="display: none" role="alert" aria-live="polite">
+      <strong>Navegador incompatível.</strong> Use <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> no computador. O Safari não permite conectar ao controlador por USB.
+    </div>
+    <div id="loadOk" class="load-banner" style="display: block" role="status" aria-live="polite" aria-atomic="true">Preparando a ferramenta…</div>
+    <div id="bootError" class="warn" style="display: none" role="alert" aria-hidden="true">
+      <strong>Não foi possível carregar a ferramenta.</strong> <span id="bootErrorMsg"></span>
+      <p class="hint" style="margin: 0.5rem 0 0">Desative o bloqueador de anúncios nesta página ou tente uma janela anônima.</p>
+    </div>
+
+    <main id="main" tabindex="-1" aria-label="Atualizador MX Series">
+      <div class="av-stage">
+        <!-- foto do controlador que mostra o estado da atualização -->
+        <section class="av-plate av-photo-plate" id="guiaVivo" aria-label="Seu controlador">
+          <div class="av-photo">
+            <img class="av-img" src="assets/guia/mx6-ang.jpg" alt="" decoding="async" />
+            <div class="av-vign"></div>
+            <div class="av-tela" aria-hidden="true"></div>
+          </div>
+          <div class="av-caption" aria-live="polite"><span class="av-n">PASSO 1</span><p>Comece com o controlador desligado e o cabo USB solto.</p></div>
+        </section>
+
+        <aside class="av-plate av-screws av-panel" aria-label="Controles">
+          <h2 class="av-h">CADEIA DE ATUALIZAÇÃO</h2>
+          <ol class="av-chain" id="avChain">
+            <li><span class="k">1</span><div><b>MODO GRAVAÇÃO</b><span>Segure a FS1 e ligue o USB. Solte quando os LEDs ficarem brancos.</span></div></li>
+            <li><span class="k">2</span><div><b>CONECTAR</b><span>Clique em Conectar e escolha a porta do controlador.</span></div></li>
+            <li><span class="k">3</span><div><b>FIRMWARE</b><span>Use a versão do site, um arquivo seu ou a restauração de fábrica.</span></div></li>
+            <li><span class="k">4</span><div><b>GRAVAR</b><span>Não desconecte o cabo até terminar.</span></div></li>
+            <li><span class="k">5</span><div><b>PRONTO</b><span>O controlador reinicia sozinho.</span></div></li>
+          </ol>
+
+          <div class="av-row">
+            <button type="button" class="av-btn av-btn--con" id="connect" disabled>Conectar dispositivo</button>
+            <button type="button" class="av-btn av-btn--ghost" id="disconnect" disabled>Desconectar</button>
+          </div>
+
+          <fieldset class="av-src">
+            <legend class="visually-hidden">Origem do firmware</legend>
+            <label class="av-tile">
+              <input type="radio" name="fwSource" id="fwSourceBundled" value="bundled" checked />
+              <span><b>VERSÃO DO SITE</b><small>A mais nova</small></span>
+            </label>
+            <label class="av-tile">
+              <input type="radio" name="fwSource" id="fwSourceManual" value="manual" />
+              <span><b>ARQUIVO</b><small>.bin do computador</small></span>
+            </label>
+            <label class="av-tile av-tile--fab">
+              <input type="radio" name="fwSource" id="fwSourceFactory" value="factory" disabled />
+              <span><b>FÁBRICA</b><small>Apaga tudo</small></span>
+            </label>
+          </fieldset>
+
+          <div id="bundledPanel" class="av-sub" role="region" aria-label="Versão do site">
+            <p id="bundledStatus" class="firmware-bundled-status" role="status">Carregando…</p>
+            <button type="button" class="av-link" id="reloadBundled">Recarregar versão</button>
+          </div>
+          <div id="manualPanel" class="av-sub" role="region" hidden aria-label="Arquivos locais">
+            <label class="field" for="fileFw">Firmware (obrigatório)</label>
+            <input type="file" id="fileFw" accept=".bin,application/octet-stream" />
+            <label class="field" for="filePart">Tabela de partições (opcional)</label>
+            <input type="file" id="filePart" accept=".bin,application/octet-stream" />
+          </div>
+          <div id="factoryPanel" class="av-sub av-sub--fab" role="region" hidden aria-label="Restauração de fábrica">
+            <p class="av-warn"><strong>Atenção:</strong> apaga presets, calibrações e dados salvos. Use só se o controlador não ligar.</p>
+            <p id="factoryStatus" class="firmware-bundled-status" role="status">Verificando…</p>
+          </div>
+
+          <button type="button" class="av-go" id="flash" disabled><span class="sw" aria-hidden="true"></span><span>GRAVAR FIRMWARE</span></button>
+
+          <div class="av-meterbox">
+            <div class="av-meter" id="avMeter" aria-hidden="true"></div>
+            <div class="av-meterline"><span class="progress-label" id="progressLabel"></span><span id="avPct">0%</span></div>
+            <progress id="progress" value="0" max="100" aria-label="Progresso da gravação"></progress>
+          </div>
+
+          <details class="av-log">
+            <summary>REGISTRO TÉCNICO</summary>
+            <div id="log" class="log" role="log" aria-live="polite" aria-atomic="false"></div>
+            <button type="button" class="av-link av-log__clear" id="clearLog">Limpar registro</button>
+          </details>
+        </aside>
+      </div>
+
+      <section class="av-plate av-screws av-news" aria-labelledby="avNotesT">
+        <div class="av-news__side">
+          <span class="av-h">NOTAS DA VERSÃO</span>
+          <b class="av-news__ver" id="avNotesVer">Versão atual</b>
+          <button type="button" class="av-btn av-btn--ghost av-btn--sm" id="downloadNotes" disabled>Baixar notas</button>
+        </div>
+        <div class="av-news__visor">
+          <h2 id="avNotesT">O que mudou</h2>
+          <div class="av-news__txt" id="avNotes">Carregando…</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="av-foot">
+      <span>Guerrilha Pedais · MX Series</span>
+      <span>Dúvidas: <a href="mailto:dev@guerrilhapedais.com.br">dev@guerrilhapedais.com.br</a> · <a href="privacidade.html">Privacidade</a></span>
+    </footer>
+  </div>
+
+  <dialog id="flashDoneDialog" class="done-dialog" aria-labelledby="flashDoneTitle" aria-describedby="flashDoneDesc">
+    <div class="done-dialog__panel">
+      <div class="done-dialog__icon" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2" opacity="0.35" />
+          <path d="M14 24.5l7 7 13-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h2 id="flashDoneTitle" class="done-dialog__title">Gravação concluída</h2>
+      <p id="flashDoneDesc" class="done-dialog__text">
+        Clique em <strong>OK</strong> para o controlador concluir a atualização.
+      </p>
+      <button type="button" class="btn btn-primary done-dialog__ok" id="flashDoneOk">OK</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+  <script src="js/guia-vivo.js" defer></script>
+</body>
+</html>
