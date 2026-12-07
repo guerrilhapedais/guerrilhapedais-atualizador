@@ -302,6 +302,13 @@
           <div id="factoryPanel" class="av-sub av-sub--fab" role="region" hidden aria-label="Restauração de fábrica">
             <p class="av-warn"><strong>Atenção:</strong> apaga presets, calibrações e dados salvos. Use só se o controlador não ligar.</p>
             <p id="factoryStatus" class="firmware-bundled-status" role="status">Verificando…</p>
+            <!-- 07/12/2026: modelo gravado junto (o firmware ja sobe com a tela certa) -->
+            <p class="field" style="margin-top:10px"><b>Qual é o modelo deste controlador?</b> (obrigatório)</p>
+            <div class="av-models" id="fabModel" role="group" aria-label="Modelo para a restauração">
+              <button type="button" data-fabmodel="4" aria-pressed="false">MX-4</button>
+              <button type="button" data-fabmodel="6" aria-pressed="false">MX-6</button>
+              <button type="button" data-fabmodel="8" aria-pressed="false">MX-8</button>
+            </div>
           </div>
 
           <button type="button" class="av-go" id="flash" disabled><span class="sw" aria-hidden="true"></span><span>GRAVAR FIRMWARE</span></button>

@@ -1,0 +1,42 @@
+Notas da Versão — Guerrilha MX 1.0.5.0
+
+IMPORTANTE ANTES DE ATUALIZAR
+- Faça um backup em Sistema › Utilitário › Backup.
+- Depois de atualizar, abra o app web e limpe o cache do navegador (CTRL + F5).
+- Restauração de fábrica: agora o atualizador pergunta o modelo (MX-4, MX-6 ou
+  MX-8) e o controlador já liga com a tela certa.
+
+MODELO E TELA
+- Depois de uma restauração de fábrica o controlador não perde mais o modelo:
+  usa o modelo escolhido no atualizador. Se não houver, tenta reconhecer a tela
+  e, se precisar, pede para pisar na chave do modelo (FS1 MX-4, FS2 MX-6,
+  FS3 MX-8).
+- Estilo de tela "Cadeia" passa a se chamar "FX".
+- Tela FX também para a Valeton GP-5: os 10 blocos (NR, PRE, DST, N>S, AMP,
+  CAB, EQ, MOD, DLY, RVB) com nome do efeito e ligado/desligado.
+
+MODO CUSTOM
+- ToneX: chaves com CC de efeito (Delay, Gate, Comp, Mod, Reverb e Cab) seguem
+  o liga/desliga do ToneX. Depois de trocar de preset no ToneX não é mais
+  preciso pisar duas vezes. Ampero, Kemper e GP-5 continuam como antes.
+- LEDs nos modos Intensidade, Intensidade 2 e Dual LED Ring: nova opção
+  "Chave Stomp". A chave Stomp mostra o próprio liga/desliga (ON forte, OFF na
+  cor OFF ou apagado) e não muda a chave ativa; a marcação continua na última
+  chave normal.
+
+KEMPER PLAYER
+- Amp (Liquid), EQ e Cabinet com liga/desliga e status na tela (CC 91, 92 e 93
+  no dicionário do Kemper Player).
+
+TONEX
+- Ajustes globais (BPM, tap e demais globais) sincronizam com o app Bluetooth.
+
+APP / EDITOR
+- Comandos compactos: cada comando aparece numa linha com o resumo; clique
+  para abrir a edição.
+- Comando PC com lista dos presets como aparecem no visor do equipamento
+  (Ampero 2 Stomp, Ampero Mini, HX Stomp, GP-200LT, Pocket Master, Kemper
+  Player, GP-5, ToneX e blueSky), igual à lista do CC.
+- Novos ícones padrão no pack de ícones.
+- App: tela Sistema › Utilitário alinhada (sem rolagem para o lado) e botão
+  Salvar sem cortar no celular.

@@ -354,11 +354,43 @@ async function loadEsptool() {
   throw lastErr || new Error("Nenhum CDN devolveu esptool-js");
 }
 
+/* 07/12/2026: restauracao de fabrica do MX grava tambem o modelo (MX-4/6/8) num
+ * bloco de 32 bytes em 0x7000 (entre o bootloader e a tabela de particoes). O
+ * firmware le esse bloco quando o JSON vem sem modelo. So nas paginas com #fabModel. */
+const ADDR_MODEL = 0x7000;
+let fabModel = 0;
+
+function fabModelRequired() {
+  return !!el("fabModel");
+}
+
+function fabModelBlock(m) {
+  const b = new Uint8Array(32).fill(0xff);
+  const magic = "GMXMODEL";
+  for (let i = 0; i < magic.length; i++) b[i] = magic.charCodeAt(i);
+  b[8] = m & 0xff;
+  b[9] = (m ^ 0xff) & 0xff;
+  return b;
+}
+
+function initFabModel() {
+  const box = el("fabModel");
+  if (!box) return;
+  box.querySelectorAll("[data-fabmodel]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fabModel = Number(btn.dataset.fabmodel) || 0;
+      box.querySelectorAll("[data-fabmodel]").forEach((o) => o.setAttribute("aria-pressed", String(o === btn)));
+      updateFlashButtonState();
+    });
+  });
+}
+
 function hasFirmwareReady() {
   if (firmwareMode === "bundled") {
     return bundledCache.ok === true;
   }
   if (firmwareMode === "factory") {
+    if (fabModelRequired() && !fabModel) return false;
     return bundledCache.ok === true && bundledCache.boot != null;
   }
   return !!(el("fileFw")?.files?.[0]);
@@ -373,6 +405,9 @@ function getConnectedHint() {
   }
   if (firmwareMode === "factory") {
     if (bundledCache.ok && bundledCache.boot) {
+      if (fabModelRequired() && !fabModel) {
+        return "Conectado. Escolha o modelo (MX-4, MX-6 ou MX-8) para liberar a restauração.";
+      }
       return "Conectado. Clique em «Gravar firmware» para restaurar o padrão de fábrica (apaga presets e calibrações).";
     }
     return "Conectado. Restauração de fábrica indisponível — falta «bootloader.bin» no manifesto.";
@@ -998,6 +1033,15 @@ function setupEventHandlers() {
       }
       fileArray.push({ data: fwData, address: ADDR_APP });
       logLine("Firmware → 0x" + ADDR_APP.toString(16) + " (" + fwData.length + " B)");
+      if (firmwareMode === "factory" && fabModelRequired()) {
+        if (!fabModel) throw new Error("Escolha o modelo (MX-4, MX-6 ou MX-8) antes da restauração.");
+        if (bootData && bootData.length > ADDR_MODEL) {
+          logLine("Aviso: bootloader maior que 0x" + ADDR_MODEL.toString(16) + " — modelo não gravado (escolha na tela do controlador).");
+        } else {
+          fileArray.push({ data: fabModelBlock(fabModel), address: ADDR_MODEL });
+          logLine("Modelo MX-" + fabModel + " → 0x" + ADDR_MODEL.toString(16));
+        }
+      }
 
       const doEraseAll = firmwareMode === "factory";
       if (doEraseAll) {
@@ -1124,6 +1168,7 @@ function setupEventHandlers() {
     if (logBox) logBox.textContent = "";
   });
 
+  initFabModel();
   setupFlashDoneDialog();
   const rb = document.querySelector('input[name="fwSource"]:checked');
   if (rb) {
